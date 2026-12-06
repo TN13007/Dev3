@@ -16,11 +16,6 @@ public partial class PlayerMovement : Node
     private CharacterBody2D _body = null!;
     private Vector2 _direction;
 
-    /// <summary>
-    /// Gets whether the player is moving after collision resolution.
-    /// </summary>
-    public bool IsMoving { get; private set; }
-
     /// <inheritdoc/>
     public override void _Ready()
     {
@@ -42,6 +37,5 @@ public partial class PlayerMovement : Node
     {
         _body.Velocity = _direction * Speed;
         _body.MoveAndSlide();
-        IsMoving = _body.Velocity.LengthSquared() > 1.0f;
     }
 }
