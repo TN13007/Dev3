@@ -36,20 +36,21 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | S / Down | Move down |
 | D / Right | Move right |
 | Mouse | Shift the camera view toward the cursor and aim the held pistol |
-| E | Pick up the pistol when nearby |
+| E | Interact with a nearby object |
 
 ## Project structure
 
 - Scenes/Main.tscn — composes the arena, player and enemy.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
+- Scenes/InteractableObject.tscn — reusable proximity area that emits an interaction request when E is pressed nearby.
+- Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
 - Scripts/Player/ — player input, movement and mouse aim pivot.
-- Scripts/Visuals/ — reusable configurable circle placeholder visual.
-- Scenes/Enemy.tscn — stationary enemy placeholder with a circle collision shape.
-- Scenes/PistolPickup.tscn — world pistol pickup with a proximity interaction area.
+- Scripts/Visuals/ — reusable configurable placeholder visuals.
+- Scripts/World/InteractableObject.cs — detects nearby bodies and emits the interaction signal.
+- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
 - Scripts/Player/PlayerEquipment.cs — simple one-pistol equipment state and held-visual visibility.
-- Scripts/World/PistolPickup.cs — collects the pistol when the player presses E nearby.
-- Scripts/Visuals/PistolPlaceholderVisual.cs — draws the simple pistol geometry.
+- Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol from a long slide rectangle and an angled trapezoid grip.
 - Scripts/Camera/ — mouse-offset camera behavior.
 - docs/PROJECT-BRIEF.md — current product scope and non-goals.
 - docs/DECISIONS/ — consequential technical decisions.
