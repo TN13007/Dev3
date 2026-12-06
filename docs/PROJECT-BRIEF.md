@@ -1,19 +1,19 @@
 # Project brief
 
 ## Product direction
-
 Dev3 is a small 2D game project for exploring how recognizable game mechanics can be preserved while their presentation and production scope are simplified. The project is mechanics-first, not tied to a specific genre or source game.
 
-The first implementation is a top-down control prototype. It establishes a deliberately small foundation for movement and camera behavior before any combat or progression systems are introduced.
+The first implementation is a top-down control prototype. It establishes a deliberately small foundation for movement, mouse-facing presentation and camera behavior before any combat or progression systems are introduced.
 
 ## Player experience goal
-
-The player should be able to move around a bounded arena with immediate, predictable keyboard controls. The camera should follow the player without positional lag and shift the view slightly toward the mouse.
+The player should be able to move around a bounded arena with immediate, predictable keyboard controls. Two small hands indicate the player's facing direction by rotating toward the mouse cursor. The camera should follow the player without positional lag and shift the view slightly toward the mouse.
 
 ## First vertical slice
 
-- A circular placeholder player.
-- One stationary red circular enemy placeholder, using the same radius and collision size.
+- A circular placeholder player with two small circular hands in the same visual style.
+- The hands sit near the forward side of the player and rotate toward the mouse cursor.
+- Mouse aiming is independent of world-relative movement direction.
+- One stationary red circular enemy placeholder, using the same radius and collision size as the player body.
 - WASD and arrow-key movement in four cardinal directions, with diagonal movement.
 - Equal maximum movement speed in cardinal and diagonal directions.
 - Collision against the arena boundary.
@@ -33,8 +33,8 @@ The player should be able to move around a bounded arena with immediate, predict
 
 ## Explicit non-goals
 
-- Character aiming or rotation toward the mouse.
-- Enemy AI, shooting, damage, health, inventory, economy, stamina or upgrades.
+- Arms, weapon sprites, shooting, damage, health, inventory, economy, stamina or upgrades.
+- Enemy AI or combat.
 - Grid-snapped or turn-based movement.
 - Acceleration, dash, weapon recoil or other game-feel decisions not yet requested.
 - Animation, polished art, audio or a production level.
