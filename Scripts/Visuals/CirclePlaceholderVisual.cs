@@ -3,11 +3,15 @@ using Godot;
 namespace Dev3.Visuals;
 
 /// <summary>
-/// Draws a configurable circular placeholder for an actor.
+/// Draws a configurable circular placeholder for an actor or actor detail.
 /// </summary>
 public partial class CirclePlaceholderVisual : Node2D
 {
-    private const float Radius = 16.0f;
+    /// <summary>
+    /// Gets or sets the circle radius in pixels.
+    /// </summary>
+    [Export]
+    public float Radius { get; set; } = 16.0f;
 
     /// <summary>
     /// Gets or sets the circle fill color.
