@@ -1,0 +1,39 @@
+# Project brief
+
+## Product direction
+
+Dev3 is a small 2D game project for exploring how recognizable game mechanics can be preserved while their presentation and production scope are simplified. The project is mechanics-first, not tied to a specific genre or source game.
+
+The first implementation is a top-down control prototype. It establishes a deliberately small foundation for movement and camera behavior before any combat or progression systems are introduced.
+
+## Player experience goal
+
+The player should be able to move around a bounded arena with immediate, predictable keyboard controls while the camera keeps the player visible and shifts the view slightly toward the mouse.
+
+## First vertical slice
+
+- A circular placeholder player.
+- WASD and arrow-key movement in four cardinal directions, with diagonal movement.
+- Equal maximum movement speed in cardinal and diagonal directions.
+- Collision against the arena boundary.
+- A camera that follows the player and eases toward a capped offset in the mouse direction.
+
+## Constraints
+
+- Engine: Godot 4.7.2 .NET.
+- Language: C#.
+- Runtime target: .NET 8.0, using the installed .NET 10 SDK.
+- Keep the scene and script structure understandable; split input collection and movement execution because they are distinct responsibilities.
+- Use placeholder geometry. No external art assets are required for this slice.
+
+## Explicit non-goals
+
+- Character aiming or rotation toward the mouse.
+- Shooting, enemies, damage, health, inventory, economy, stamina or upgrades.
+- Acceleration, dash, weapon recoil or other game-feel decisions not yet requested.
+- Animation, polished art, audio or a production level.
+- Generic gameplay frameworks or abstractions for hypothetical future systems.
+
+## Acceptance principle
+
+The prototype is successful when the control and camera behavior can be experienced and judged in the running game. A successful compile is necessary but does not replace gameplay verification.
