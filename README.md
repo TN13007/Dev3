@@ -13,7 +13,7 @@ The current playable slice includes:
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
-- Left-click hitscan firing after pickup, with a short muzzle flash.
+- Left-click hitscan firing after pickup, with a short muzzle flash.\n- One enemy with 3 HP that chases the player and takes 1 damage per hit.
 
 There is no ammo, reload, damage, enemy AI or combat system.
 
@@ -44,7 +44,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 
 ## Project structure
 
-- Scenes/Main.tscn — composes the arena, player, enemy target and pistol pickup.
+- Scenes/Main.tscn — composes the arena, player, chasing enemy and pistol pickup.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
 - Scenes/InteractableObject.tscn — reusable proximity area that emits an interaction request when E is pressed nearby.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
@@ -52,7 +52,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/Player/ — player input, movement, mouse aim, equipment, shooting and muzzle flash.
 - Scripts/Visuals/ — reusable configurable placeholder visuals.
 - Scripts/World/InteractableObject.cs — detects nearby bodies, exposes an Inspector-configurable interaction radius and emits the interaction signal.
-- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
+- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.\n- Scripts/World/Enemy.cs — follows the player, tracks 3 HP and is removed after taking enough hits.
 - Scripts/Player/PlayerEquipment.cs — simple one-pistol equipment state and held-visual visibility.
 - Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol placeholder.
 - Scripts/Camera/ — mouse-offset camera behavior.
