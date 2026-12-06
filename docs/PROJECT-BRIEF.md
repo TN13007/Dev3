@@ -17,6 +17,7 @@ The player should be able to move around a bounded arena with immediate, predict
 - Equal maximum movement speed in cardinal and diagonal directions.
 - Collision against the arena boundary.
 - A camera that follows the player and eases toward a capped offset in the mouse direction.
+- An arena authored as a reusable Godot scene so floor geometry, boundaries and collision shapes can be adjusted in the editor.
 
 ## Constraints
 
@@ -25,6 +26,7 @@ The player should be able to move around a bounded arena with immediate, predict
 - Runtime target: .NET 8.0, using the installed .NET 10 SDK.
 - Keep the scene and script structure understandable; split input collection and movement execution because they are distinct responsibilities.
 - Use placeholder geometry. No external art assets are required for this slice.
+- Keep static level layout in Godot scenes rather than drawing it procedurally in gameplay scripts.
 
 ## Explicit non-goals
 
