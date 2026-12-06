@@ -41,7 +41,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | D / Right | Move right |
 | Mouse | Aim the held pistol and shift the camera view toward the cursor |
 | E | Pick up a nearby object |
-| Left mouse button | Fire one hitscan shot after collecting the pistol |
+| Left mouse button | Use the equipped pistol |
 
 ## Project structure
 
@@ -50,12 +50,13 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/InteractableObject.tscn — reusable proximity area that emits an interaction request when E is pressed nearby.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Player/ — player input, movement, mouse aim, equipment, shooting and muzzle flash.
+- Scripts/Player/ — player input, movement, mouse aim, equipment, item use, pistol behavior and muzzle flash.
 - Scripts/Visuals/ — reusable configurable placeholder visuals.
 - Scripts/World/InteractableObject.cs — detects nearby bodies, exposes an Inspector-configurable interaction radius and emits the interaction signal.
 - Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
 - Scripts/World/Enemy.cs — follows the player, tracks 3 HP and is removed after taking enough hits.
-- Scripts/Player/PlayerEquipment.cs — simple one-pistol equipment state and held-visual visibility.
+- Scripts/Player/PlayerEquipment.cs — tracks the equipped pistol and delegates item use to it.
+- Scripts/Player/Pistol.cs — owns hitscan firing, muzzle flash and enemy damage.
 - Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol placeholder.
 - Scripts/Camera/ — mouse-offset camera behavior.
 - docs/PROJECT-BRIEF.md — current product scope and non-goals.

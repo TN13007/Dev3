@@ -3,11 +3,11 @@ using Godot;
 namespace Dev3.Player;
 
 /// <summary>
-/// Tracks the player's simple weapon state and controls its held visuals.
+/// Tracks the player's equipped pistol and delegates item use to it.
 /// </summary>
 public partial class PlayerEquipment : Node
 {
-    private Node2D _pistolVisual = null!;
+    private Pistol _pistol = null!;
     private Node2D _leftHand = null!;
     private Node2D _rightHand = null!;
 
@@ -19,7 +19,7 @@ public partial class PlayerEquipment : Node
     /// <inheritdoc/>
     public override void _Ready()
     {
-        _pistolVisual = GetNode<Node2D>("../AimPivot/PistolVisual");
+        _pistol = GetNode<Pistol>("../AimPivot/Pistol");
         _leftHand = GetNode<Node2D>("../AimPivot/LeftHand");
         _rightHand = GetNode<Node2D>("../AimPivot/RightHand");
 
@@ -42,9 +42,22 @@ public partial class PlayerEquipment : Node
         return true;
     }
 
+    /// <summary>
+    /// Uses the currently equipped item when one is available.
+    /// </summary>
+    public void Use()
+    {
+        if (!HasPistol)
+        {
+            return;
+        }
+
+        _pistol.Use();
+    }
+
     private void SetHeldVisualsVisible(bool visible)
     {
-        _pistolVisual.Visible = visible;
+        _pistol.Visible = visible;
         _leftHand.Visible = visible;
         _rightHand.Visible = visible;
     }
