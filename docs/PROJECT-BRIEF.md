@@ -3,18 +3,15 @@
 ## Product direction
 Dev3 is a small 2D game project for exploring how recognizable game mechanics can be preserved while their presentation and production scope are simplified. The project is mechanics-first, not tied to a specific genre or source game.
 
-The first implementation is a top-down control prototype. It establishes a deliberately small foundation for movement, mouse-facing presentation and camera behavior before any combat or progression systems are introduced.
+The first implementation is a top-down control prototype. It establishes a deliberately small foundation for movement and camera behavior before any combat or progression systems are introduced.
 
 ## Player experience goal
-The player should be able to move around a bounded arena with immediate, predictable keyboard controls. Two small hands indicate the player's facing direction by rotating toward the mouse cursor. While moving, they swing in opposite phases along curved paths and settle back into a relaxed pose when movement stops. The camera should follow the player without positional lag and shift the view slightly toward the mouse.
+The player should be able to move around a bounded arena with immediate, predictable keyboard controls. The camera should follow the player without positional lag and shift the view slightly toward the mouse. Hand and weapon visuals will only be introduced when an action or equipment state gives them a gameplay purpose.
 
 ## First vertical slice
 
-- A circular placeholder player with two small circular hands in the same visual style.
-- The hands sit near the forward side of the player and rotate toward the mouse cursor.
-- While moving, the hands swing in opposite phases: the backward stroke follows a compact arc, while the forward stroke curves toward the center near its front endpoint.
-- The front endpoint keeps a small gap from the player body, and the hands smoothly return to their relaxed resting positions when movement stops.
-- Mouse aiming is independent of world-relative movement direction.
+- A circular placeholder player.
+- A mouse-tracking aim pivot retained as a future attachment/orientation point; it has no visible hand or weapon child in this slice.
 - One stationary red circular enemy placeholder, using the same radius and collision size as the player body.
 - WASD and arrow-key movement in four cardinal directions, with diagonal movement.
 - Equal maximum movement speed in cardinal and diagonal directions.
@@ -35,7 +32,7 @@ The player should be able to move around a bounded arena with immediate, predict
 
 ## Explicit non-goals
 
-- Arms, weapon sprites, shooting, damage, health, inventory, economy, stamina or upgrades.
+- Visible hands, arms, hand animation, weapon sprites, shooting, damage, health, inventory, economy, stamina or upgrades.
 - Enemy AI or combat.
 - Grid-snapped or turn-based movement.
 - Acceleration, dash, weapon recoil or other game-feel decisions not yet requested.
