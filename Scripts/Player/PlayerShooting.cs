@@ -17,6 +17,7 @@ public partial class PlayerShooting : Node
         _equipment = GetNode<PlayerEquipment>("../PlayerEquipment");
         _shotRay = GetNode<RayCast2D>("../AimPivot/ShotRay");
         _muzzleFlash = GetNode<MuzzleFlash>("../AimPivot/MuzzleFlash");
+        _shotRay.AddException(GetParent<CollisionObject2D>());
     }
 
     /// <inheritdoc/>
