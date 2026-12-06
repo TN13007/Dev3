@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/InteractableObject.cs" id="1_interactable"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interaction"]
+radius = 36.0
+
+[node name="InteractableObject" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_interactable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_interaction")

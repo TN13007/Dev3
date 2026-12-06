@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/PistolPickup.cs" id="1_pickup"]
+[ext_resource type="Script" path="res://Scripts/Visuals/PistolPlaceholderVisual.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Scenes/InteractableObject.tscn" id="3_interactable"]
+
+[node name="PistolPickup" type="Node2D"]
+script = ExtResource("1_pickup")
+
+[node name="Visual" type="Node2D" parent="."]
+position = Vector2(-14, 0)
+script = ExtResource("2_visual")
+
+[node name="InteractionArea" parent="." instance=ExtResource("3_interactable")]
