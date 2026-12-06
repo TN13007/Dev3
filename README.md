@@ -13,7 +13,7 @@ The current playable slice includes:
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
-- Left-click firing: one simple projectile travels forward and disappears on impact or timeout.
+- Left-click hitscan firing after pickup, with a short muzzle flash.
 
 There is no ammo, reload, damage, enemy AI or combat system.
 
@@ -40,7 +40,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | D / Right | Move right |
 | Mouse | Aim the held pistol and shift the camera view toward the cursor |
 | E | Pick up a nearby object |
-| Left mouse button | Fire one projectile after collecting the pistol |
+| Left mouse button | Fire one hitscan shot after collecting the pistol |
 
 ## Project structure
 
@@ -48,13 +48,11 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
 - Scenes/InteractableObject.tscn — reusable proximity area that emits an interaction request when E is pressed nearby.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
-- Scenes/PistolProjectile.tscn — simple projectile area and collision shape.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Player/ — player input, movement, mouse aim, equipment and shooting.
+- Scripts/Player/ — player input, movement, mouse aim, equipment, shooting and muzzle flash.
 - Scripts/Visuals/ — reusable configurable placeholder visuals.
 - Scripts/World/InteractableObject.cs — detects nearby bodies, exposes an Inspector-configurable interaction radius and emits the interaction signal.
 - Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
-- Scripts/World/PistolProjectile.cs — moves the projectile and removes it on impact or timeout.
 - Scripts/Player/PlayerEquipment.cs — simple one-pistol equipment state and held-visual visibility.
 - Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol placeholder.
 - Scripts/Camera/ — mouse-offset camera behavior.
