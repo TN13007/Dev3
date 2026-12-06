@@ -9,6 +9,7 @@ The first playable slice establishes player movement and camera behavior:
 - A circular placeholder player in a bounded test arena.
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
+- A subtle reference grid with stronger major lines every four cells.
 - A camera that follows the player and smoothly offsets toward the mouse.
 - No character aiming, shooting or other gameplay systems yet.
 
@@ -38,12 +39,24 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 ## Project structure
 
 - Scenes/Main.tscn — composes the arena and player.
-- Scenes/Arena.tscn — editor-authored floor, border and collision walls; adjust the map here.
-- Scenes/Player.tscn — player body, visual, input, movement and camera nodes.
+- Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
+- Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
 - Scripts/Player/ — input controller, movement and circle placeholder.
 - Scripts/Camera/ — mouse-offset camera behavior.
 - docs/PROJECT-BRIEF.md — current product scope and non-goals.
 - docs/DECISIONS/ — consequential technical decisions.
+
+## Configure the arena grid
+
+Select the Grid node inside Scenes/Arena.tscn. Its exported properties are editable in the Inspector and update the grid in the editor:
+
+- Grid Size — total grid dimensions, centered on the Arena origin.
+- Cell Spacing — distance between adjacent lines (default: 64 px).
+- Major Line Every — major line interval (default: every 4 cells).
+- Minor / Major Line Color — line colors and transparency.
+- Minor / Major Line Width — line thickness.
+
+The grid is visual guidance only. It does not snap or constrain player movement.
 
 ## Checks
 
