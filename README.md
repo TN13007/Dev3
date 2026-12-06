@@ -4,14 +4,15 @@ Dev3 is a small top-down 2D game project exploring how core game mechanics can b
 
 ## Current prototype
 
-The first playable slice establishes player movement and camera behavior:
+The first playable slice establishes player movement, mouse-facing hands and camera behavior:
 
-- A circular placeholder player and one stationary red enemy in a bounded test arena.
+- A circular placeholder player with two small matching circular hands.
+- The hands rotate toward the mouse cursor independently of movement direction.
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
-- No character aiming, shooting, AI or combat systems yet.
+- No weapon, shooting, enemy AI or combat systems yet.
 
 ## Requirements
 
@@ -34,14 +35,14 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | A / Left | Move left |
 | S / Down | Move down |
 | D / Right | Move right |
-| Mouse | Shift the camera view toward the cursor |
+| Mouse | Aim the player's hands and shift the camera view toward the cursor |
 
 ## Project structure
 
 - Scenes/Main.tscn — composes the arena, player and enemy.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Player/ — player input controller and movement.
+- Scripts/Player/ — player input, movement and mouse aiming.
 - Scripts/Visuals/ — reusable configurable circle placeholder visual.
 - Scenes/Enemy.tscn — stationary enemy placeholder with a circle collision shape.
 - Scripts/Camera/ — mouse-offset camera behavior.
