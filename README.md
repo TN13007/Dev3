@@ -37,10 +37,11 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 
 ## Project structure
 
-- Scenes/ — main arena and player scenes.
+- Scenes/Main.tscn — composes the arena and player.
+- Scenes/Arena.tscn — editor-authored floor, border and collision walls; adjust the map here.
+- Scenes/Player.tscn — player body, visual, input, movement and camera nodes.
 - Scripts/Player/ — input controller, movement and circle placeholder.
 - Scripts/Camera/ — mouse-offset camera behavior.
-- Scripts/Arena/ — arena placeholder visuals.
 - docs/PROJECT-BRIEF.md — current product scope and non-goals.
 - docs/DECISIONS/ — consequential technical decisions.
 
