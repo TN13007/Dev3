@@ -10,7 +10,7 @@ The first playable slice establishes player movement and camera behavior:
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
-- A camera that follows the player and smoothly offsets toward the mouse.
+- A camera that follows the player without positional lag and smoothly offsets toward the mouse.
 - No character aiming, shooting, AI or combat systems yet.
 
 ## Requirements
