@@ -47,7 +47,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
 - Scripts/Player/ — player input, movement and mouse aim pivot.
 - Scripts/Visuals/ — reusable configurable placeholder visuals.
-- Scripts/World/InteractableObject.cs — detects nearby bodies and emits the interaction signal.
+- Scripts/World/InteractableObject.cs — detects nearby bodies, exposes an Inspector-configurable interaction radius and emits the interaction signal.
 - Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
 - Scripts/Player/PlayerEquipment.cs — simple one-pistol equipment state and held-visual visibility.
 - Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol from a long slide rectangle and an angled trapezoid grip.
