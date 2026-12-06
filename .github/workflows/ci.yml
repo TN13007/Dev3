@@ -2,8 +2,8 @@ name: CI
 
 on:
   push:
-    branches-ignore:
-      - "dependabot/**"
+    branches:
+      - main
   pull_request:
     branches:
       - main
@@ -41,7 +41,7 @@ jobs:
         id: detect
         shell: bash
         run: |
-          if find . -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' | grep -q .; then
+          if find . \( -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' \) -print -quit | grep -q .; then
             echo "has_dotnet=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_dotnet=false" >> "$GITHUB_OUTPUT"
