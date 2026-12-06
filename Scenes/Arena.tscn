@@ -15,7 +15,6 @@ color = Color(0.075, 0.088, 0.105, 1)
 polygon = PackedVector2Array(-900, -500, 900, -500, 900, 500, -900, 500)
 
 [node name="Grid" type="Node2D" parent="."]
-z_index = 1
 script = ExtResource("1_arena_grid")
 
 [node name="Border" type="Line2D" parent="."]
