@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Player/PlayerController.cs" id="1_controller"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.cs" id="2_movement"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://Scripts/Player/PlayerAim.cs" id="5_aim"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerEquipment.cs" id="6_equipment"]
 [ext_resource type="Script" path="res://Scripts/Visuals/PistolPlaceholderVisual.cs" id="7_pistol"]
+[ext_resource type="Script" path="res://Scripts/Player/PlayerShooting.cs" id="8_shooting"]
+[ext_resource type="PackedScene" path="res://Scenes/PistolProjectile.tscn" id="9_projectile_scene"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 16.0
@@ -52,6 +54,10 @@ script = ExtResource("3_visual")
 Radius = 5.0
 FillColor = Color(0.20, 0.72, 0.92, 1)
 OutlineColor = Color(0.78, 0.94, 1, 1)
+
+[node name="PlayerShooting" type="Node" parent="."]
+script = ExtResource("8_shooting")
+ProjectileScene = ExtResource("9_projectile_scene")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = false
