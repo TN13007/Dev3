@@ -8,7 +8,7 @@ The first implementation is a top-down control prototype. It establishes a delib
 
 ## Player experience goal
 
-The player should be able to move around a bounded arena with immediate, predictable keyboard controls while the camera keeps the player visible and shifts the view slightly toward the mouse.
+The player should be able to move around a bounded arena with immediate, predictable keyboard controls. The camera should follow the player without positional lag and shift the view slightly toward the mouse.
 
 ## First vertical slice
 
@@ -17,7 +17,7 @@ The player should be able to move around a bounded arena with immediate, predict
 - WASD and arrow-key movement in four cardinal directions, with diagonal movement.
 - Equal maximum movement speed in cardinal and diagonal directions.
 - Collision against the arena boundary.
-- A camera that follows the player and eases toward a capped offset in the mouse direction.
+- A camera that follows the player immediately and eases toward a capped offset in the mouse direction.
 - An arena authored as a reusable Godot scene so floor geometry, boundaries and collision shapes can be adjusted in the editor.
 - A configurable reference grid visible in the editor and at runtime; it communicates distance but does not constrain movement.
 
@@ -29,6 +29,7 @@ The player should be able to move around a bounded arena with immediate, predict
 - Keep the scene and script structure understandable; split input collection and movement execution because they are distinct responsibilities.
 - Use placeholder geometry. No external art assets are required for this slice.
 - Keep static level layout in Godot scenes rather than drawing it procedurally in gameplay scripts. The grid is a visual helper with editor-exposed settings, not gameplay geometry.
+- Disable Camera2D position smoothing so the camera stops following as soon as the player stops; retain the separate smooth interpolation for mouse-directed offset.
 
 ## Explicit non-goals
 
