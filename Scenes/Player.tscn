@@ -24,6 +24,5 @@ script = ExtResource("3_visual")
 shape = SubResource("CircleShape2D_player")
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0
+position_smoothing_enabled = false
 script = ExtResource("4_camera")
