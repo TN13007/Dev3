@@ -1,53 +1,57 @@
 # Project brief
 
 ## Product direction
-Dev3 is a small 2D game project for exploring how recognizable game mechanics can be preserved while their presentation and production scope are simplified. The project is mechanics-first, not tied to a specific genre or source game.
 
-The current prototype is a top-down control slice with movement, mouse aim and one minimal equipment interaction. It introduces a single pistol pickup without expanding into combat or inventory systems.
+Dev3 is a small top-down 2D game project exploring how recognizable game mechanics can be preserved while their presentation and production scope are simplified. The current goal is a tiny playable combat loop, not a reusable combat framework.
 
-## Player experience goal
-The player should be able to move around a bounded arena with immediate, predictable keyboard controls. The camera should follow the player without positional lag and shift the view slightly toward the mouse. Hand and weapon visuals will only be introduced when an action or equipment state gives them a gameplay purpose.
+## Current playable slice
 
-## First vertical slice
+- Move around a bounded arena with WASD or arrow keys.
+- Aim toward the mouse cursor.
+- Pick up one pistol by pressing E nearby.
+- Fire one hitscan shot per left click after pickup.
+- The shot uses a RayCast2D and displays a brief muzzle flash.
+- One red enemy follows the player, has 3 HP and takes 1 damage per shot.
+- The enemy disappears when its HP reaches zero.
 
-- A circular placeholder player.
-- A mouse-tracking aim pivot that rotates the held pistol and hand placeholders toward the mouse after pickup.
-- One stationary red circular enemy placeholder, using the same radius and collision size as the player body.
-- WASD and arrow-key movement in four cardinal directions, with diagonal movement.
-- Equal maximum movement speed in cardinal and diagonal directions.
-- Collision against the arena boundary.
-- A camera that follows the player immediately and eases toward a capped offset in the mouse direction.
-- An arena authored as a reusable Godot scene so floor geometry, boundaries and collision shapes can be adjusted in the editor.
-- A configurable reference grid visible in the editor and at runtime; it communicates distance but does not constrain movement.
-- One world pistol pickup that the player collects by pressing E within its interaction radius.
-- A simple held pistol and two overlapping hand placeholders that appear only after collection.
-- A reusable InteractableObject scene that detects nearby bodies, exposes its interaction radius as scene data and emits an interaction request; each pickup scene owns its own response.
+## Controls
 
-## Interaction responsibility
+| Input | Action |
+|---|---|
+| W / A / S / D or arrow keys | Move |
+| Mouse | Aim and shift the camera view |
+| E | Pick up the pistol |
+| Left mouse button | Fire |
 
-InteractableObject.tscn owns only the shared interaction boundary: proximity detection, an Inspector-configurable interaction radius and the E input request. PistolPickup.tscn composes that scene and handles the pistol-specific result. Future interactable scenes can reuse the same area and configure their own radius without duplicating proximity/input handling.
+## Implementation boundaries
+
+- Enemy movement is direct steering toward the player using CharacterBody2D movement and collision.
+- Enemy health is a small integer owned by the Enemy node; no health component or shared damage framework.
+- PlayerShooting reads the raycast collider and applies one point of damage only when it is an Enemy.
+- The ray begins at the player's center so a nearby enemy can still be hit when it reaches the player.
+- The muzzle flash remains positioned at the pistol muzzle.
+- The enemy does not attack, deal damage, spawn additional enemies or use pathfinding.
 
 ## Constraints
 
 - Engine: Godot 4.7.2 .NET.
 - Language: C#.
-- Runtime target: .NET 8.0, using the installed .NET 10 SDK.
-- Keep the scene and script structure understandable; split input collection and movement execution because they are distinct responsibilities.
-- Use placeholder geometry. No external art assets are required for this slice.
-- Keep static level layout in Godot scenes rather than drawing it procedurally in gameplay scripts. The grid is a visual helper with editor-exposed settings, not gameplay geometry.
-- Disable Camera2D position smoothing so the camera stops following as soon as the player stops; retain the separate smooth interpolation for mouse-directed offset.
+- Use placeholder geometry and existing scenes.
+- Keep the implementation small enough to judge through actual gameplay.
 
 ## Explicit non-goals
 
-- Shooting, projectiles, ammo, damage, health, reload, weapon switching, inventory UI, economy, stamina or upgrades.
-- Arms, hand animation, weapon sprites or polished weapon art.
-- Enemy AI or combat.
-- Multiple weapon types, weapon recoil, muzzle flash or weapon audio.
-- Grid-snapped or turn-based movement.
-- Acceleration, dash, weapon recoil or other game-feel decisions not yet requested.
-- Full-body or leg animation, polished art, audio or a production level.
-- Generic gameplay frameworks or abstractions for hypothetical future systems.
+- Ammo, reload, automatic fire, fire-rate systems or weapon switching.
+- Enemy attacks, player health, waves, spawning, pathfinding or combat balancing.
+- Damage types, reusable health/damage frameworks, components or event buses.
+- Recoil, sound, particles, polished art or animation.
+- Inventory UI, progression, economy or upgrades.
 
-## Acceptance principle
+## Acceptance criteria
 
-The prototype is successful when the control and camera behavior can be experienced and judged in the running game. A successful compile is necessary but does not replace gameplay verification.
+- Player movement, collision, camera, aiming and pickup continue to work.
+- The enemy moves toward the player and cannot pass through arena walls.
+- Before pickup, clicking does not damage the enemy.
+- After pickup, each shot that hits the enemy removes exactly 1 HP.
+- The enemy remains after two hits and disappears after the third.
+- The ray does not hit the player.
