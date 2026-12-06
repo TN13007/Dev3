@@ -34,22 +34,31 @@ jobs:
     name: .NET build and tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ hashFiles('**/*.sln', '**/*.slnx', '**/*.csproj') != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Detect .NET project
+        id: detect
+        shell: bash
+        run: |
+          if find . -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' | grep -q .; then
+            echo "has_dotnet=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_dotnet=false" >> "$GITHUB_OUTPUT"
+            echo "No .NET project found; skipping .NET checks."
+          fi
       - name: Set up .NET from global.json
-        if: ${{ hashFiles('global.json') != '' }}
+        if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('global.json') != '' }}
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
       - name: Set up .NET default SDK
-        if: ${{ hashFiles('global.json') == '' }}
+        if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('global.json') == '' }}
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
       - name: Restore, build and test solution
-        if: ${{ hashFiles('*.sln', '*.slnx') != '' }}
+        if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('*.sln', '*.slnx') != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -58,15 +67,11 @@ jobs:
           dotnet build "$solution" --configuration Release --no-restore
           dotnet test "$solution" --configuration Release --no-build
       - name: Restore, build and test projects
-        if: ${{ hashFiles('*.sln', '*.slnx') == '' }}
+        if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('*.sln', '*.slnx') == '' }}
         shell: bash
         run: |
           set -euo pipefail
           mapfile -t projects < <(find . -name '*.csproj' -not -path '*/bin/*' -not -path '*/obj/*' | sort)
-          if [ "${#projects[@]}" -eq 0 ]; then
-            echo "No .NET project found; skipping."
-            exit 0
-          fi
           for project in "${projects[@]}"; do
             dotnet restore "$project"
             dotnet build "$project" --configuration Release --no-restore
