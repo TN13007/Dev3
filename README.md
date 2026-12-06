@@ -4,15 +4,18 @@ Dev3 is a small top-down 2D game project exploring how core game mechanics can b
 
 ## Current prototype
 
-The first playable slice establishes player movement and camera behavior:
+The current playable slice includes:
 
-- A circular placeholder player.
-- A mouse-tracking aim pivot controls a simple pistol and overlapping hand placeholders after the pistol is collected.
+- A circular placeholder player and a stationary red circular target.
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
-- One pistol pickup can be collected with E; there is no shooting, ammo, damage, enemy AI or combat yet.
+- One pistol pickup collected with E.
+- A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
+- Left-click firing: one simple projectile travels forward and disappears on impact or timeout.
+
+There is no ammo, reload, damage, enemy AI or combat system.
 
 ## Requirements
 
@@ -35,22 +38,25 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | A / Left | Move left |
 | S / Down | Move down |
 | D / Right | Move right |
-| Mouse | Shift the camera view toward the cursor and aim the held pistol |
-| E | Interact with a nearby object |
+| Mouse | Aim the held pistol and shift the camera view toward the cursor |
+| E | Pick up a nearby object |
+| Left mouse button | Fire one projectile after collecting the pistol |
 
 ## Project structure
 
-- Scenes/Main.tscn — composes the arena, player and enemy.
+- Scenes/Main.tscn — composes the arena, player, enemy target and pistol pickup.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
 - Scenes/InteractableObject.tscn — reusable proximity area that emits an interaction request when E is pressed nearby.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
+- Scenes/PistolProjectile.tscn — simple projectile area and collision shape.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Player/ — player input, movement and mouse aim pivot.
+- Scripts/Player/ — player input, movement, mouse aim, equipment and shooting.
 - Scripts/Visuals/ — reusable configurable placeholder visuals.
 - Scripts/World/InteractableObject.cs — detects nearby bodies, exposes an Inspector-configurable interaction radius and emits the interaction signal.
 - Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
+- Scripts/World/PistolProjectile.cs — moves the projectile and removes it on impact or timeout.
 - Scripts/Player/PlayerEquipment.cs — simple one-pistol equipment state and held-visual visibility.
-- Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol from a long slide rectangle and an angled trapezoid grip.
+- Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol placeholder.
 - Scripts/Camera/ — mouse-offset camera behavior.
 - docs/PROJECT-BRIEF.md — current product scope and non-goals.
 - docs/DECISIONS/ — consequential technical decisions.
