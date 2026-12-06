@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Arena/ArenaGrid.cs" id="1_arena_grid"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
+size = Vector2(1848, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical_wall"]
+size = Vector2(48, 1000)
+
+[node name="Arena" type="Node2D"]
+
+[node name="Floor" type="Polygon2D" parent="."]
+color = Color(0.075, 0.088, 0.105, 1)
+polygon = PackedVector2Array(-900, -500, 900, -500, 900, 500, -900, 500)
+
+[node name="Grid" type="Node2D" parent="."]
+script = ExtResource("1_arena_grid")
+
+[node name="Border" type="Line2D" parent="."]
+z_index = 2
+points = PackedVector2Array(-900, -500, 900, -500, 900, 500, -900, 500, -900, -500)
+width = 3.0
+default_color = Color(0.34, 0.4, 0.46, 1)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="TopWall" type="StaticBody2D" parent="Walls"]
+position = Vector2(0, -524)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/TopWall"]
+shape = SubResource("RectangleShape2D_horizontal_wall")
+
+[node name="BottomWall" type="StaticBody2D" parent="Walls"]
+position = Vector2(0, 524)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/BottomWall"]
+shape = SubResource("RectangleShape2D_horizontal_wall")
+
+[node name="LeftWall" type="StaticBody2D" parent="Walls"]
+position = Vector2(-924, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/LeftWall"]
+shape = SubResource("RectangleShape2D_vertical_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="Walls"]
+position = Vector2(924, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/RightWall"]
+shape = SubResource("RectangleShape2D_vertical_wall")

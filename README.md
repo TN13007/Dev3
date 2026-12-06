@@ -1,27 +1,71 @@
 # Dev3
 
-Dev3 is a new project repository. Product scope and implementation stack will be defined by a project brief before implementation begins.
+Dev3 is a small top-down 2D game project exploring how core game mechanics can be preserved while their presentation and production scope are simplified. It is mechanics-first and is not locked to a particular genre.
 
-## Working agreements
+## Current prototype
 
-- Read [AI instructions](AGENTS.md), [contribution guide](CONTRIBUTING.md) and the relevant [development workflow](docs/DEVELOPMENT-WORKFLOW.md) before changing the repository.
-- Treat accepted specifications and decisions as the source of truth.
-- Work on focused branches and use pull requests; do not develop directly on main.
-- Prefer the smallest useful change and a working vertical slice over speculative infrastructure.
-- Run relevant local checks and update documentation when behavior, architecture, setup or workflow changes.
-- Do not claim completion until required checks pass and limitations are reported.
+The first playable slice establishes player movement and camera behavior:
 
-## Start here
+- A circular placeholder player in a bounded test arena.
+- WASD and arrow-key movement, including diagonal movement at the same maximum speed.
+- Collision against the arena boundaries.
+- A subtle reference grid with stronger major lines every four cells.
+- A camera that follows the player and smoothly offsets toward the mouse.
+- No character aiming, shooting or other gameplay systems yet.
 
-1. Read [AGENTS.md](AGENTS.md).
-2. Read [development workflow](docs/DEVELOPMENT-WORKFLOW.md).
-3. Read [quality gates](docs/QUALITY-GATES.md).
-4. Define the project goal and constraints in a project brief before choosing architecture or tools.
+## Requirements
 
-## Local repository check
+- Godot 4.7.2 .NET editor.
+- .NET SDK 10.0.403 or a compatible latest patch in the same SDK feature band.
+
+The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
+
+## Run the game
+
+1. Open project.godot with the Godot 4.7.2 .NET editor.
+2. Wait for the C# project to restore and build.
+3. Press F5 / Run Project to launch the configured main scene.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| W / Up | Move up |
+| A / Left | Move left |
+| S / Down | Move down |
+| D / Right | Move right |
+| Mouse | Shift the camera view toward the cursor |
+
+## Project structure
+
+- Scenes/Main.tscn — composes the arena and player.
+- Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
+- Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
+- Scripts/Player/ — input controller, movement and circle placeholder.
+- Scripts/Camera/ — mouse-offset camera behavior.
+- docs/PROJECT-BRIEF.md — current product scope and non-goals.
+- docs/DECISIONS/ — consequential technical decisions.
+
+## Configure the arena grid
+
+Select the Grid node inside Scenes/Arena.tscn. Its exported properties are editable in the Inspector and update the grid in the editor:
+
+- Grid Size — total grid dimensions, centered on the Arena origin.
+- Cell Spacing — distance between adjacent lines (default: 64 px).
+- Major Line Every — major line interval (default: every 4 cells).
+- Minor / Major Line Color — line colors and transparency.
+- Minor / Major Line Width — line thickness.
+
+The grid is visual guidance only. It does not snap or constrain player movement.
+
+## Checks
+
+Run repository hygiene checks:
 
     python tools/check_repo.py
 
-## Repository status
+Build the Godot C# project:
 
-This repository starts intentionally minimal. Technology-specific commands and rules are added when the actual project stack is selected. Do not invent a stack merely to make CI look comprehensive.
+    dotnet build Dev3.csproj --configuration Release
+
+CI also runs the configured .NET build/test step. A successful build does not replace opening the project in Godot and testing the actual gameplay behavior.

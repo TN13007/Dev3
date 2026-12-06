@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Player/PlayerController.cs" id="1_controller"]
+[ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.cs" id="2_movement"]
+[ext_resource type="Script" path="res://Scripts/Player/PlayerCircleVisual.cs" id="3_visual"]
+[ext_resource type="Script" path="res://Scripts/Camera/MouseOffsetCamera.cs" id="4_camera"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_player"]
+radius = 16.0
+
+[node name="Player" type="CharacterBody2D"]
+motion_mode = 1
+
+[node name="PlayerController" type="Node" parent="."]
+script = ExtResource("1_controller")
+
+[node name="PlayerMovement" type="Node" parent="."]
+script = ExtResource("2_movement")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("3_visual")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_player")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+script = ExtResource("4_camera")
