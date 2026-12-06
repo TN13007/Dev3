@@ -18,7 +18,9 @@ The player should be able to move around a bounded arena with immediate, predict
 - Collision against the arena boundary.
 - A camera that follows the player immediately and eases toward a capped offset in the mouse direction.
 - An arena authored as a reusable Godot scene so floor geometry, boundaries and collision shapes can be adjusted in the editor.
-- A configurable reference grid visible in the editor and at runtime; it communicates distance but does not constrain movement.\n- One world pistol pickup that the player collects by pressing E within its interaction radius.\n- A simple held pistol and two overlapping hand placeholders that appear only after collection.
+- A configurable reference grid visible in the editor and at runtime; it communicates distance but does not constrain movement.
+- One world pistol pickup that the player collects by pressing E within its interaction radius.
+- A simple held pistol and two overlapping hand placeholders that appear only after collection.
 
 ## Constraints
 
@@ -32,8 +34,10 @@ The player should be able to move around a bounded arena with immediate, predict
 
 ## Explicit non-goals
 
-- Shooting, projectiles, ammo, damage, health, reload, weapon switching, inventory UI, economy, stamina or upgrades.\n- Arms, hand animation, weapon sprites or polished weapon art.
-- Enemy AI or combat.\n- Multiple weapon types, weapon recoil, muzzle flash or weapon audio.
+- Shooting, projectiles, ammo, damage, health, reload, weapon switching, inventory UI, economy, stamina or upgrades.
+- Arms, hand animation, weapon sprites or polished weapon art.
+- Enemy AI or combat.
+- Multiple weapon types, weapon recoil, muzzle flash or weapon audio.
 - Grid-snapped or turn-based movement.
 - Acceleration, dash, weapon recoil or other game-feel decisions not yet requested.
 - Full-body or leg animation, polished art, audio or a production level.
