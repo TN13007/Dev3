@@ -1,11 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Player/PlayerController.cs" id="1_controller"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.cs" id="2_movement"]
 [ext_resource type="Script" path="res://Scripts/Visuals/CirclePlaceholderVisual.cs" id="3_visual"]
 [ext_resource type="Script" path="res://Scripts/Camera/MouseOffsetCamera.cs" id="4_camera"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerAim.cs" id="5_aim"]
-[ext_resource type="Script" path="res://Scripts/Player/PlayerHandAnimation.cs" id="6_hand_animation"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 16.0
@@ -27,23 +26,6 @@ shape = SubResource("CircleShape2D_player")
 
 [node name="AimPivot" type="Node2D" parent="."]
 script = ExtResource("5_aim")
-
-[node name="HandAnimation" type="Node" parent="AimPivot"]
-script = ExtResource("6_hand_animation")
-
-[node name="LeftHand" type="Node2D" parent="AimPivot"]
-position = Vector2(17, -14)
-
-[node name="Visual" type="Node2D" parent="AimPivot/LeftHand"]
-script = ExtResource("3_visual")
-Radius = 6.0
-
-[node name="RightHand" type="Node2D" parent="AimPivot"]
-position = Vector2(17, 14)
-
-[node name="Visual" type="Node2D" parent="AimPivot/RightHand"]
-script = ExtResource("3_visual")
-Radius = 6.0
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = false
