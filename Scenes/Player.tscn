@@ -34,11 +34,11 @@ script = ExtResource("5_aim")
 
 [node name="PistolVisual" type="Node2D" parent="AimPivot"]
 position = Vector2(8, 0)
-z_index = -1
+z_index = 2
 script = ExtResource("7_pistol")
 
 [node name="LeftHand" type="Node2D" parent="AimPivot"]
-position = Vector2(17, 5)
+position = Vector2(17, -2)
 z_index = 1
 script = ExtResource("3_visual")
 Radius = 5.0
@@ -46,7 +46,7 @@ FillColor = Color(0.20, 0.72, 0.92, 1)
 OutlineColor = Color(0.78, 0.94, 1, 1)
 
 [node name="RightHand" type="Node2D" parent="AimPivot"]
-position = Vector2(12, 8)
+position = Vector2(17, 2)
 z_index = 1
 script = ExtResource("3_visual")
 Radius = 5.0
