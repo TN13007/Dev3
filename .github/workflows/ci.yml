@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-checks:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check repository
+        run: python tools/check_repo.py
+
+  dotnet:
+    name: .NET build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Detect .NET project
+        id: detect
+        shell: bash
+        run: |
+          if find . \( -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' \) -print -quit | grep -q .; then
+            echo "has_dotnet=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_dotnet=false" >> "$GITHUB_OUTPUT"
+            echo "No .NET project found; skipping .NET checks."
+          fi
+      - name: Set up .NET from global.json
+        if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('global.json') != '' }}
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Set up .NET default SDK
+        if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('global.json') == '' }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore, build and test solution
+        if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('*.sln', '*.slnx') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          solution="$(find . -maxdepth 1 \( -name '*.sln' -o -name '*.slnx' \) -print -quit)"
+          dotnet restore "$solution"
+          dotnet build "$solution" --configuration Release --no-restore
+          dotnet test "$solution" --configuration Release --no-build
+      - name: Restore, build and test projects
+        if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('*.sln', '*.slnx') == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t projects < <(find . -name '*.csproj' -not -path '*/bin/*' -not -path '*/obj/*' | sort)
+          for project in "${projects[@]}"; do
+            dotnet restore "$project"
+            dotnet build "$project" --configuration Release --no-restore
+            dotnet test "$project" --configuration Release --no-build
+          done

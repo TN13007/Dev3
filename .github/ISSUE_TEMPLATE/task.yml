@@ -1,0 +1,33 @@
+name: Engineering task
+description: Track technical work with a clear outcome
+title: "chore: "
+labels: []
+body:
+  - type: textarea
+    id: reason
+    attributes:
+      label: Context and reason
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-goals
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification and risks
