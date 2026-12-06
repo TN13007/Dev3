@@ -7,11 +7,13 @@
 [ext_resource type="Script" path="res://Scripts/Player/PlayerAim.cs" id="5_aim"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerEquipment.cs" id="6_equipment"]
 [ext_resource type="Script" path="res://Scripts/Visuals/PistolPlaceholderVisual.cs" id="7_pistol_visual"]
-[ext_resource type="Script" path="res://Scripts/Player/PlayerUse.cs" id="8_use"]
 [ext_resource type="Script" path="res://Scripts/Player/MuzzleFlash.cs" id="9_muzzle_flash"]
 [ext_resource type="Script" path="res://Scripts/Player/Pistol.cs" id="10_pistol"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
+radius = 16.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interaction_detector"]
 radius = 16.0
 
 [node name="Player" type="CharacterBody2D"]
@@ -26,8 +28,12 @@ script = ExtResource("2_movement")
 [node name="PlayerEquipment" type="Node" parent="."]
 script = ExtResource("6_equipment")
 
-[node name="PlayerUse" type="Node" parent="."]
-script = ExtResource("8_use")
+[node name="InteractionDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionDetector"]
+shape = SubResource("CircleShape2D_interaction_detector")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("3_visual")
