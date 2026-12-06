@@ -13,6 +13,7 @@ The player should be able to move around a bounded arena with immediate, predict
 ## First vertical slice
 
 - A circular placeholder player.
+- One stationary red circular enemy placeholder, using the same radius and collision size.
 - WASD and arrow-key movement in four cardinal directions, with diagonal movement.
 - Equal maximum movement speed in cardinal and diagonal directions.
 - Collision against the arena boundary.
@@ -32,7 +33,7 @@ The player should be able to move around a bounded arena with immediate, predict
 ## Explicit non-goals
 
 - Character aiming or rotation toward the mouse.
-- Shooting, enemies, damage, health, inventory, economy, stamina or upgrades.
+- Enemy AI, shooting, damage, health, inventory, economy, stamina or upgrades.
 - Grid-snapped or turn-based movement.
 - Acceleration, dash, weapon recoil or other game-feel decisions not yet requested.
 - Animation, polished art, audio or a production level.
