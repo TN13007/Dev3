@@ -1,4 +1,5 @@
 using Godot;
+using Dev3.World;
 
 namespace Dev3.Player;
 
@@ -30,5 +31,10 @@ public partial class PlayerShooting : Node
 
         _shotRay.ForceRaycastUpdate();
         _muzzleFlash.Play();
+
+        if (_shotRay.GetCollider() is Enemy enemy)
+        {
+            enemy.TakeDamage(1);
+        }
     }
 }
