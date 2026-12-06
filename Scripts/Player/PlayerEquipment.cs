@@ -3,18 +3,14 @@ using Godot;
 namespace Dev3.Player;
 
 /// <summary>
-/// Tracks the player's equipped pistol and delegates item use to it.
+/// Tracks the currently equipped item and delegates use requests to it.
 /// </summary>
 public partial class PlayerEquipment : Node
 {
     private Pistol _pistol = null!;
+    private IUsable? _currentItem;
     private Node2D _leftHand = null!;
     private Node2D _rightHand = null!;
-
-    /// <summary>
-    /// Gets whether the player has collected the pistol.
-    /// </summary>
-    public bool HasPistol { get; private set; }
 
     /// <inheritdoc/>
     public override void _Ready()
@@ -27,17 +23,17 @@ public partial class PlayerEquipment : Node
     }
 
     /// <summary>
-    /// Equips the pistol if the player does not already have it.
+    /// Equips the pistol if no item is currently equipped.
     /// </summary>
     /// <returns>True when the pistol was equipped; otherwise, false.</returns>
     public bool EquipPistol()
     {
-        if (HasPistol)
+        if (_currentItem is not null)
         {
             return false;
         }
 
-        HasPistol = true;
+        _currentItem = _pistol;
         SetHeldVisualsVisible(true);
         return true;
     }
@@ -47,12 +43,7 @@ public partial class PlayerEquipment : Node
     /// </summary>
     public void Use()
     {
-        if (!HasPistol)
-        {
-            return;
-        }
-
-        _pistol.Use();
+        _currentItem?.Use();
     }
 
     private void SetHeldVisualsVisible(bool visible)
