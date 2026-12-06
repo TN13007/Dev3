@@ -4,17 +4,17 @@
 
 Dev3 is a small 2D game project for exploring how recognizable game mechanics can be preserved while their presentation and production scope are simplified. The project is mechanics-first, not tied to a specific genre or source game.
 
-The current prototype is a top-down control slice with movement, mouse aim, a minimal equipment interaction and basic projectile firing. It introduces one pistol without expanding into a combat or inventory system.
+The current prototype is a top-down control slice with movement, mouse aim, a minimal equipment interaction and simple hitscan shooting. It introduces one pistol without expanding into a combat or inventory system.
 
 ## Player experience goal
 
-The player should be able to move around a bounded arena with immediate, predictable keyboard controls. The camera should follow the player without positional lag and shift the view slightly toward the mouse. The player can collect one pistol, aim it toward the cursor and fire a simple projectile.
+The player should be able to move around a bounded arena with immediate, predictable keyboard controls. The camera should follow the player without positional lag and shift the view slightly toward the mouse. The player can collect one pistol, aim it toward the cursor and fire a hitscan shot.
 
 ## First vertical slice
 
 - A circular placeholder player.
 - A mouse-tracking aim pivot that rotates the held pistol and hand placeholders toward the mouse after pickup.
-- One stationary red circular enemy placeholder used as a projectile collision target; it has no health or behavior.
+- One stationary red circular enemy placeholder used as a raycast target; it has no health or behavior.
 - WASD and arrow-key movement in four cardinal directions, with diagonal movement.
 - Equal maximum movement speed in cardinal and diagonal directions.
 - Collision against the arena boundary.
@@ -24,14 +24,14 @@ The player should be able to move around a bounded arena with immediate, predict
 - One world pistol pickup that the player collects by pressing E within its interaction radius.
 - A simple held pistol and two overlapping hand placeholders that appear only after collection.
 - A reusable InteractableObject scene that detects nearby bodies, exposes its interaction radius as scene data and emits an interaction request; each pickup scene owns its own response.
-- Left-click shooting after collection; each click creates one projectile from the pistol muzzle in the current aim direction.
-- Projectiles travel at a fixed speed and disappear when they hit a physics body or exceed their lifetime.
+- Left-click hitscan shooting after collection, using a RayCast2D aligned with the pistol aim direction.
+- A short muzzle flash appears at the pistol muzzle on each shot.
 
 ## Interaction and shooting responsibilities
 
 InteractableObject.tscn owns only the shared interaction boundary: proximity detection, an Inspector-configurable interaction radius and the E input request. PistolPickup.tscn composes that scene and handles the pistol-specific result.
 
-PlayerShooting owns the player-side firing input and creates a projectile only when PlayerEquipment reports that the pistol is equipped. PistolProjectile owns its movement, collision response and lifetime. It does not apply damage or alter the enemy.
+PlayerShooting checks the equipment state, refreshes the RayCast2D and triggers the muzzle flash. MuzzleFlash owns only its short visual lifetime and placeholder drawing. The ray detects the nearest collider along the shot direction; it does not yet apply damage or alter the enemy.
 
 ## Constraints
 
@@ -47,7 +47,7 @@ PlayerShooting owns the player-side firing input and creates a projectile only w
 
 - Ammo, reload, automatic fire, fire-rate systems, weapon switching or inventory UI.
 - Damage, health, enemy reactions, enemy AI, enemy combat or combat balancing.
-- Multiple weapon types, weapon recoil, muzzle flash or weapon audio.
+- Multiple weapon types, weapon recoil, muzzle flash particles or weapon audio.
 - Arms, hand animation, weapon sprites or polished weapon art.
 - Economy, stamina, upgrades or progression systems.
 - Grid-snapped or turn-based movement.
@@ -57,4 +57,4 @@ PlayerShooting owns the player-side firing input and creates a projectile only w
 
 ## Acceptance principle
 
-The prototype is successful when the control, pickup, aiming and shooting behavior can be experienced and judged in the running game. A successful compile is necessary but does not replace gameplay verification.
+The prototype is successful when the control, pickup, aiming and hitscan shooting behavior can be experienced and judged in the running game. A successful compile is necessary but does not replace gameplay verification.
