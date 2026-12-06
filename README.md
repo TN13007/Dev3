@@ -7,7 +7,7 @@ Dev3 is a small top-down 2D game project exploring how core game mechanics can b
 The first playable slice establishes player movement, mouse-facing hands and camera behavior:
 
 - A circular placeholder player with two small matching circular hands.
-- The hands rotate toward the mouse cursor independently of movement direction.
+- The hands rotate toward the mouse cursor independently of movement direction and swing in opposite phases while the player moves.
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
