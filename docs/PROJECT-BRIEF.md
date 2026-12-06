@@ -21,11 +21,11 @@ The player should be able to move around a bounded arena with immediate, predict
 - A configurable reference grid visible in the editor and at runtime; it communicates distance but does not constrain movement.
 - One world pistol pickup that the player collects by pressing E within its interaction radius.
 - A simple held pistol and two overlapping hand placeholders that appear only after collection.
-- A reusable InteractableObject scene that detects nearby bodies and emits an interaction request; each pickup scene owns its own response.
+- A reusable InteractableObject scene that detects nearby bodies, exposes its interaction radius as scene data and emits an interaction request; each pickup scene owns its own response.
 
 ## Interaction responsibility
 
-InteractableObject.tscn owns only the shared interaction boundary: proximity detection and the E input request. PistolPickup.tscn composes that scene and handles the pistol-specific result. Future interactable scenes can reuse the same area and connect their own response without duplicating proximity/input handling.
+InteractableObject.tscn owns only the shared interaction boundary: proximity detection, an Inspector-configurable interaction radius and the E input request. PistolPickup.tscn composes that scene and handles the pistol-specific result. Future interactable scenes can reuse the same area and configure their own radius without duplicating proximity/input handling.
 
 ## Constraints
 
