@@ -19,20 +19,18 @@ public partial class MouseOffsetCamera : Camera2D
     [Export(PropertyHint.Range, "0.1, 20, 0.1")]
     public float FollowSharpness { get; set; } = 7.0f;
 
-    private Node2D _player = null!;
-
     /// <inheritdoc/>
     public override void _Ready()
     {
-        _player = GetParent<Node2D>();
         MakeCurrent();
     }
 
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
-        Vector2 mouseDirection = GetGlobalMousePosition() - _player.GlobalPosition;
-        Vector2 targetOffset = mouseDirection.LimitLength(MaxOffsetPixels);
+        Vector2 viewportCenter = GetViewportRect().Size * 0.5f;
+        Vector2 mouseDisplacement = GetViewport().GetMousePosition() - viewportCenter;
+        Vector2 targetOffset = mouseDisplacement.LimitLength(MaxOffsetPixels);
         float interpolation = 1.0f - Mathf.Exp(-FollowSharpness * (float)delta);
 
         Offset = Offset.Lerp(targetOffset, interpolation);
