@@ -3,7 +3,7 @@ using Godot;
 namespace Dev3.World;
 
 /// <summary>
-/// Detects nearby player bodies and emits an interaction request when E is pressed.
+/// Exposes an interaction request for nearby player-controlled actors.
 /// </summary>
 public partial class InteractableObject : Area2D
 {
@@ -14,7 +14,7 @@ public partial class InteractableObject : Area2D
     public float InteractionRadius { get; set; } = 36.0f;
 
     /// <summary>
-    /// Raised when an overlapping body requests interaction with this object.
+    /// Raised when an actor requests interaction with this object.
     /// </summary>
     [Signal]
     public delegate void InteractedEventHandler(Node2D actor);
@@ -28,18 +28,12 @@ public partial class InteractableObject : Area2D
         collisionShape.Shape = interactionShape;
     }
 
-    /// <inheritdoc/>
-    public override void _PhysicsProcess(double delta)
+    /// <summary>
+    /// Requests interaction with this object on behalf of an actor.
+    /// </summary>
+    /// <param name="actor">The actor requesting the interaction.</param>
+    public void Interact(Node2D actor)
     {
-        if (!Input.IsActionJustPressed("interact"))
-        {
-            return;
-        }
-
-        foreach (Node2D body in GetOverlappingBodies())
-        {
-            EmitSignal(SignalName.Interacted, body);
-            return;
-        }
+        EmitSignal(SignalName.Interacted, actor);
     }
 }
