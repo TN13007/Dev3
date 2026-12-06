@@ -6,16 +6,17 @@ Dev3 is a small top-down 2D game project exploring how core game mechanics can b
 
 The current playable slice includes:
 
-- A circular placeholder player and a stationary red circular target.
+- A circular placeholder player and one red enemy that chases the player.
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
-- Left-click hitscan firing after pickup, with a short muzzle flash.\n- One enemy with 3 HP that chases the player and takes 1 damage per hit.
+- Left-click hitscan firing after pickup, with a short muzzle flash.
+- One enemy with 3 HP that chases the player and takes 1 damage per hit.
 
-There is no ammo, reload, damage, enemy AI or combat system.
+There is no ammo, reload, enemy attack, player health, wave spawning or pathfinding.
 
 ## Requirements
 
@@ -52,7 +53,8 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/Player/ — player input, movement, mouse aim, equipment, shooting and muzzle flash.
 - Scripts/Visuals/ — reusable configurable placeholder visuals.
 - Scripts/World/InteractableObject.cs — detects nearby bodies, exposes an Inspector-configurable interaction radius and emits the interaction signal.
-- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.\n- Scripts/World/Enemy.cs — follows the player, tracks 3 HP and is removed after taking enough hits.
+- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
+- Scripts/World/Enemy.cs — follows the player, tracks 3 HP and is removed after taking enough hits.
 - Scripts/Player/PlayerEquipment.cs — simple one-pistol equipment state and held-visual visibility.
 - Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol placeholder.
 - Scripts/Camera/ — mouse-offset camera behavior.
