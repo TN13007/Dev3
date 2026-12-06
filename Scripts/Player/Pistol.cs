@@ -6,7 +6,7 @@ namespace Dev3.Player;
 /// <summary>
 /// Owns the pistol's hitscan firing behavior and muzzle flash.
 /// </summary>
-public partial class Pistol : Node2D
+public partial class Pistol : Node2D, IUsable
 {
     private RayCast2D _shotRay = null!;
     private MuzzleFlash _muzzleFlash = null!;
@@ -21,9 +21,7 @@ public partial class Pistol : Node2D
         _shotRay.AddException(player);
     }
 
-    /// <summary>
-    /// Fires one hitscan shot and applies damage to an enemy hit by the ray.
-    /// </summary>
+    /// <inheritdoc/>
     public void Use()
     {
         _shotRay.ForceRaycastUpdate();
