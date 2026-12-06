@@ -38,7 +38,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 
 ## Project structure
 
-- Scenes/Main.tscn — composes the arena and player.
+- Scenes/Main.tscn — composes the arena, player and enemy.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
 - Scripts/Player/ — player input controller and movement.
