@@ -18,6 +18,7 @@ The player should be able to move around a bounded arena with immediate, predict
 - Collision against the arena boundary.
 - A camera that follows the player and eases toward a capped offset in the mouse direction.
 - An arena authored as a reusable Godot scene so floor geometry, boundaries and collision shapes can be adjusted in the editor.
+- A configurable reference grid visible in the editor and at runtime; it communicates distance but does not constrain movement.
 
 ## Constraints
 
@@ -26,12 +27,13 @@ The player should be able to move around a bounded arena with immediate, predict
 - Runtime target: .NET 8.0, using the installed .NET 10 SDK.
 - Keep the scene and script structure understandable; split input collection and movement execution because they are distinct responsibilities.
 - Use placeholder geometry. No external art assets are required for this slice.
-- Keep static level layout in Godot scenes rather than drawing it procedurally in gameplay scripts.
+- Keep static level layout in Godot scenes rather than drawing it procedurally in gameplay scripts. The grid is a visual helper with editor-exposed settings, not gameplay geometry.
 
 ## Explicit non-goals
 
 - Character aiming or rotation toward the mouse.
 - Shooting, enemies, damage, health, inventory, economy, stamina or upgrades.
+- Grid-snapped or turn-based movement.
 - Acceleration, dash, weapon recoil or other game-feel decisions not yet requested.
 - Animation, polished art, audio or a production level.
 - Generic gameplay frameworks or abstractions for hypothetical future systems.
