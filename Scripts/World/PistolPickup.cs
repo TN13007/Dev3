@@ -4,29 +4,28 @@ using Dev3.Player;
 namespace Dev3.World;
 
 /// <summary>
-/// Allows the player to collect this pistol by pressing the interact action nearby.
+/// Handles the pistol-specific result when the reusable interaction area is activated.
 /// </summary>
-public partial class PistolPickup : Area2D
+public partial class PistolPickup : Node2D
 {
+    private InteractableObject _interactionArea = null!;
+
     /// <inheritdoc/>
-    public override void _PhysicsProcess(double delta)
+    public override void _Ready()
     {
-        if (!Input.IsActionJustPressed("interact"))
+        _interactionArea = GetNode<InteractableObject>("InteractionArea");
+        _interactionArea.Interacted += OnInteracted;
+    }
+
+    private void OnInteracted(Node2D actor)
+    {
+        PlayerEquipment? equipment = actor.GetNodeOrNull<PlayerEquipment>("PlayerEquipment");
+
+        if (equipment is null || !equipment.EquipPistol())
         {
             return;
         }
 
-        foreach (Node2D body in GetOverlappingBodies())
-        {
-            PlayerEquipment? equipment = body.GetNodeOrNull<PlayerEquipment>("PlayerEquipment");
-
-            if (equipment is null || !equipment.EquipPistol())
-            {
-                continue;
-            }
-
-            QueueFree();
-            return;
-        }
+        QueueFree();
     }
 }
