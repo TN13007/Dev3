@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
-using Godot;
 using Dev3.World;
+using Godot;
 
 namespace Dev3.Testing;
 
@@ -73,20 +73,20 @@ public partial class InteractionBoundarySmoke : Node
     {
         InteractableObject interactable = new()
         {
+            Name = "InteractableObject",
             CollisionLayer = 2,
             CollisionMask = 1,
             InteractionRadius = 36.0f
         };
 
-        CollisionShape2D collisionShape = new()
-        {
-            Shape = new CircleShape2D
-            {
-                Radius = 36.0f
-            }
-        };
+        CircleShape2D shape = new();
+        shape.Radius = 36.0f;
 
+        CollisionShape2D collisionShape = new();
+        collisionShape.Name = "CollisionShape2D";
+        collisionShape.Shape = shape;
         interactable.AddChild(collisionShape);
+
         return interactable;
     }
 
@@ -94,19 +94,19 @@ public partial class InteractionBoundarySmoke : Node
     {
         StaticBody2D actor = new()
         {
+            Name = "TestActor",
             CollisionLayer = 1,
             CollisionMask = 0
         };
 
-        CollisionShape2D collisionShape = new()
-        {
-            Shape = new CircleShape2D
-            {
-                Radius = 4.0f
-            }
-        };
+        CircleShape2D shape = new();
+        shape.Radius = 4.0f;
 
+        CollisionShape2D collisionShape = new();
+        collisionShape.Name = "CollisionShape2D";
+        collisionShape.Shape = shape;
         actor.AddChild(collisionShape);
+
         return actor;
     }
 
