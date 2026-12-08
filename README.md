@@ -51,6 +51,8 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/InteractableObject.tscn — reusable proximity area that validates interaction range at acceptance.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
 - Scenes/Player.tscn — player body, controller, movement, equipment, aim, pistol, visuals and camera.
+- Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
+- Scripts/Camera/MouseOffsetCamera.cs — follows the player and offsets the camera toward the mouse.
 - Scripts/Composition/MainComposition.cs — connects top-level actors.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
 - Scripts/Player/ — player input, movement, mouse aim, equipment, shooting and muzzle flash.

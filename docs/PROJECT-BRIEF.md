@@ -54,6 +54,7 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 ## Acceptance criteria
 
 - Player movement, collision, camera, aiming and pickup continue to work.
+- The enemy moves toward the player and cannot pass through arena walls.
 - PlayerController handles all player input; interaction objects do not poll keyboard input.
 - Before pickup, using an item does nothing.
 - After pickup, each left-click sends one Use() request to the equipped item, which is the pistol in this prototype.
