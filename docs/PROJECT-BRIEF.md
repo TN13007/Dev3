@@ -25,10 +25,10 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 | Input | Action |
 |---|---|
 | W / A / S / D or arrow keys | Move |
-| Space (press) | Dash once in the current movement direction |
-| Space (hold) | Continue accelerating after the dash, up to maximum boost speed |
-| Release Space | End boost and restore normal movement speed |
-| Mouse | Aim and shift the camera view |
+| Space (press) | Commit to one dash in the movement direction, or facing direction if no movement key is held |
+| Space (hold) | Continue accelerating after the dash |
+| Release Space | Stop boost; an already-started dash still completes |
+| Mouse left/right | Face left or right; the camera does not follow the cursor |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
 
