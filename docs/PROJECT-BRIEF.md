@@ -11,6 +11,7 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 ## Current Playable Slice
 
 - Move around a bounded arena with WASD or arrow keys.
+- Press Space while moving to perform one directional dash; keep holding Space after the dash to accelerate continuously up to the boost speed. Releasing Space restores normal movement speed.
 - Aim toward the mouse cursor.
 - Pick up one pistol by pressing E nearby.
 - Use the currently equipped item with the left mouse button.
@@ -23,6 +24,9 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 | Input | Action |
 |---|---|
 | W / A / S / D or arrow keys | Move |
+| Space (press) | Dash once in the current movement direction |
+| Space (hold) | Continue accelerating after the dash, up to maximum boost speed |
+| Release Space | End boost and restore normal movement speed |
 | Mouse | Aim and shift the camera view |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
@@ -32,14 +36,13 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 - MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree.
 - PlayerComposition connects the player's controller, movement, equipment, interaction detector and aim component through direct-child dependencies.
 - PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths.
-- PlayerMovement receives the body it controls; it does not assume its parent is the player body.
+- PlayerMovement receives the body it controls; it does not assume its parent is the player body. It owns movement velocity, dash timing and boost acceleration; it does not poll input.
 - PlayerEquipment receives its equipment mount; EquipmentState owns the one-item equipment rule independently of Godot.
 - PlayerAim owns and resolves its direct children, including the pistol and hand visuals.
 - Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
 - InteractableObject owns its local collision shape and validates that the requesting physics body is still overlapping before emitting Interacted.
 - Enemy owns movement and delegates health/damage rules to HealthState; invalid health or movement configuration is rejected and the invalid enemy is removed.
-- HealthState requires positive maximum health, ignores non-positive damage and damage after defeat, and clamps overkill at zero.
 - Audited movement speeds must be finite and non-negative. InteractionRadius must be finite and greater than zero.
 - Scene composition is the intentional place that knows the authored scene hierarchy. Gameplay components should not discover unrelated collaborators through parent or sibling paths.
 
@@ -70,11 +73,15 @@ The detailed design status and unresolved questions are tracked in the [GDD](GDD
 - Unit tests cover equipping one usable item, rejecting null/conflicting items and using only the equipped item.
 - Unit tests cover finite/non-negative speed and finite/positive interaction-radius validation, including non-finite inputs.
 - CI runs repository checks, the .NET build and test suite, Godot 4.7.2 .NET headless resource import, a main-scene startup smoke test, and a headless physics test for interaction acceptance/rejection.
-- Headless checks do not replace manual gameplay verification of movement, pickup, aiming, firing and enemy defeat.
+- Headless checks do not replace manual gameplay verification of movement, dash/boost feel, pickup, aiming, firing and enemy defeat.
 
 ## Acceptance Criteria
 
-- Player movement, collision, camera, aiming and pickup continue to work.
+- Player movement, dash/boost, collision, camera, aiming and pickup continue to work.
+- Dash occurs once per Space press in the movement direction captured at activation.
+- Holding Space after the dash accelerates movement up to MaxBoostSpeed; releasing Space restores Speed.
+- Diagonal movement remains normalized during normal movement and boost.
+- Arena collision constrains movement during normal movement, dash and boost.
 - The enemy moves toward the player and cannot pass through arena walls.
 - PlayerController handles all player input; interaction objects do not poll keyboard input.
 - Before pickup, using an item does nothing.
