@@ -57,7 +57,7 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 
 - Unit tests cover HealthState initialization, invalid maximum health, positive damage, non-positive damage, overkill and damage after defeat.
 - Unit tests cover equipping one usable item, rejecting null/conflicting items and using only the equipped item.
-- CI runs repository checks, the .NET build and test suite, Godot 4.7.2 .NET headless resource import, and a main-scene startup smoke test.
+- CI runs repository checks, the .NET build and test suite, Godot 4.7.2 .NET headless resource import, a main-scene startup smoke test, and a headless physics test for interaction acceptance/rejection.
 - Headless checks do not replace manual gameplay verification of movement, pickup, aiming, firing and enemy defeat.
 
 ## Acceptance criteria

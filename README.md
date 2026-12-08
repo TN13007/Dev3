@@ -62,6 +62,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result through an actor capability contract.
 - Scripts/World/Enemy.cs — follows its injected target, validates exported configuration and delegates health rules.
 - Tests/Dev3.Tests/ — automated tests for deterministic health and equipment rules.
+- Tests/Godot/InteractionBoundarySmoke.tscn — headless physics smoke test for accepted and rejected interactions.
 - docs/PROJECT-BRIEF.md — current product scope and implementation boundaries.
 - docs/DECISIONS/ — consequential technical decisions.
 

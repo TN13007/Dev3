@@ -127,3 +127,17 @@ jobs:
             echo "Godot reported errors while starting the configured main scene."
             exit 1
           fi
+
+      - name: Verify interaction acceptance boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp project.godot /tmp/project.godot
+          trap 'cp /tmp/project.godot project.godot' EXIT
+          sed -i 's|run/main_scene="res://Scenes/Main.tscn"|run/main_scene="res://Tests/Godot/InteractionBoundarySmoke.tscn"|' project.godot
+          "$GODOT_BIN" --headless --path . --quit-after 60 2>&1 | tee /tmp/godot-interaction-smoke.log
+          if grep -E '(^|[[:space:]])(ERROR|SCRIPT ERROR|Parse Error):' /tmp/godot-interaction-smoke.log; then
+            echo "Godot reported errors during the interaction boundary smoke test."
+            exit 1
+          fi
+          grep -F "INTERACTION_BOUNDARY_SMOKE_PASSED" /tmp/godot-interaction-smoke.log

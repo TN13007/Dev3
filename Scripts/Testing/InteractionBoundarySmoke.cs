@@ -1,0 +1,117 @@
+using System.Threading.Tasks;
+using Godot;
+using Dev3.World;
+
+namespace Dev3.Testing;
+
+/// <summary>
+/// Runs a small headless physics smoke test for the interaction acceptance boundary.
+/// </summary>
+public partial class InteractionBoundarySmoke : Node
+{
+    private int _interactionCount;
+
+    /// <inheritdoc/>
+    public override void _Ready()
+    {
+        _ = RunSmokeTestAsync();
+    }
+
+    private async Task RunSmokeTestAsync()
+    {
+        InteractableObject interactable = CreateInteractable();
+        AddChild(interactable);
+        interactable.Interacted += OnInteracted;
+
+        StaticBody2D actor = CreateActor();
+        actor.Position = new Vector2(100.0f, 0.0f);
+        AddChild(actor);
+
+        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+        bool outsideWasRejected = !interactable.TryInteract(actor);
+        actor.Position = Vector2.Zero;
+
+        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+        bool nearbyWasAccepted = interactable.TryInteract(actor);
+        Node2D invalidActor = new();
+        AddChild(invalidActor);
+        bool nonPhysicsActorWasRejected = !interactable.TryInteract(invalidActor);
+
+        actor.Position = new Vector2(100.0f, 0.0f);
+        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+        bool movedOutsideWasRejected = !interactable.TryInteract(actor);
+        bool signalCountWasCorrect = _interactionCount == 1;
+
+        if (!outsideWasRejected
+            || !nearbyWasAccepted
+            || !nonPhysicsActorWasRejected
+            || !movedOutsideWasRejected
+            || !signalCountWasCorrect)
+        {
+            GD.PushError(
+                "Interaction boundary smoke test failed. "
+                + $"Outside rejected: {outsideWasRejected}; "
+                + $"nearby accepted: {nearbyWasAccepted}; "
+                + $"non-physics actor rejected: {nonPhysicsActorWasRejected}; "
+                + $"moved outside rejected: {movedOutsideWasRejected}; "
+                + $"signal count: {_interactionCount}.");
+            GetTree().Quit(1);
+            return;
+        }
+
+        GD.Print("INTERACTION_BOUNDARY_SMOKE_PASSED");
+        GetTree().Quit();
+    }
+
+    private InteractableObject CreateInteractable()
+    {
+        InteractableObject interactable = new()
+        {
+            CollisionLayer = 2,
+            CollisionMask = 1,
+            InteractionRadius = 36.0f
+        };
+
+        CollisionShape2D collisionShape = new()
+        {
+            Shape = new CircleShape2D
+            {
+                Radius = 36.0f
+            }
+        };
+
+        interactable.AddChild(collisionShape);
+        return interactable;
+    }
+
+    private StaticBody2D CreateActor()
+    {
+        StaticBody2D actor = new()
+        {
+            CollisionLayer = 1,
+            CollisionMask = 0
+        };
+
+        CollisionShape2D collisionShape = new()
+        {
+            Shape = new CircleShape2D
+            {
+                Radius = 4.0f
+            }
+        };
+
+        actor.AddChild(collisionShape);
+        return actor;
+    }
+
+    private void OnInteracted(Node2D actor)
+    {
+        _interactionCount++;
+    }
+}
