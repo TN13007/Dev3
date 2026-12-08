@@ -1,10 +1,14 @@
-# Project brief
+# Project Brief
 
-## Product direction
+This document describes the current implementation scope and its technical boundaries. It is not the complete product design.
 
-Dev3 is a small top-down 2D game project exploring how recognizable game mechanics can be preserved while their presentation and production scope are simplified. The current goal is a tiny playable combat loop, not a reusable combat framework.
+The intended game direction is a 2D top-down mech action game centered on one player-controlled mech, solo/crewed operating configurations, and character interaction that supports roster and crew development. See [GDD.md](GDD.md) for the product vision and open design decisions.
 
-## Current playable slice
+## Current Product Prototype
+
+The current goal is a tiny playable combat loop that can be evaluated through actual gameplay, not a reusable combat framework.
+
+## Current Playable Slice
 
 - Move around a bounded arena with WASD or arrow keys.
 - Aim toward the mouse cursor.
@@ -23,13 +27,14 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
 
-## Implementation boundaries
+## Implementation Boundaries
 
 - MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree.
-- PlayerComposition connects the player's controller, movement, equipment, interaction detector, pistol and hand visuals.
+- PlayerComposition connects the player's controller, movement, equipment, interaction detector and aim component through direct-child dependencies.
 - PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths.
 - PlayerMovement receives the body it controls; it does not assume its parent is the player body.
-- PlayerEquipment receives its pistol and held visuals; EquipmentState owns the one-item equipment rule independently of Godot.
+- PlayerEquipment receives its equipment mount; EquipmentState owns the one-item equipment rule independently of Godot.
+- PlayerAim owns and resolves its direct children, including the pistol and hand visuals.
 - Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
 - InteractableObject owns its local collision shape and validates that the requesting physics body is still overlapping before emitting Interacted.
@@ -45,15 +50,21 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 - Use placeholder geometry and existing scenes.
 - Keep the implementation small enough to judge through actual gameplay.
 
-## Explicit non-goals
+## Not Yet Implemented
 
-- Ammo, reload, automatic fire, fire-rate systems or weapon switching.
+The following features belong to the broader product direction but are not part of the current playable slice:
+
+- Mech weight classes and solo/crewed operating configurations.
+- Character recruitment, interaction, development and crew assignment.
+- Crew-driven stat modifiers, buffs or synergies.
+- Mech progression, additional weapons and combat resources.
 - Enemy attacks, player health, waves, spawning, pathfinding or combat balancing.
-- Damage types, reusable combat frameworks, buffs or a modifier registry.
-- Recoil, sound, particles, polished art or animation.
-- Inventory UI, progression, economy or upgrades.
+- Polished art, animation, sound and particles.
+- Inventory UI, progression UI, economy and upgrades.
 
-## Automated verification
+The detailed design status and unresolved questions are tracked in the [GDD](GDD.md). Do not treat an open GDD question as an implementation requirement until it has been decided.
+
+## Automated Verification
 
 - Unit tests cover HealthState initialization, invalid maximum health, positive damage, non-positive damage, overkill and damage after defeat.
 - Unit tests cover equipping one usable item, rejecting null/conflicting items and using only the equipped item.
@@ -61,7 +72,7 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 - CI runs repository checks, the .NET build and test suite, Godot 4.7.2 .NET headless resource import, a main-scene startup smoke test, and a headless physics test for interaction acceptance/rejection.
 - Headless checks do not replace manual gameplay verification of movement, pickup, aiming, firing and enemy defeat.
 
-## Acceptance criteria
+## Acceptance Criteria
 
 - Player movement, collision, camera, aiming and pickup continue to work.
 - The enemy moves toward the player and cannot pass through arena walls.
