@@ -43,6 +43,7 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
 - InteractableObject owns its local collision shape and validates that the requesting physics body is still overlapping before emitting Interacted.
 - Enemy owns movement and delegates health/damage rules to HealthState; invalid health or movement configuration is rejected and the invalid enemy is removed.
+- HealthState requires positive maximum health, ignores non-positive damage and damage after defeat, and clamps overkill at zero.
 - Audited movement speeds must be finite and non-negative. InteractionRadius must be finite and greater than zero.
 - Scene composition is the intentional place that knows the authored scene hierarchy. Gameplay components should not discover unrelated collaborators through parent or sibling paths.
 
