@@ -31,7 +31,7 @@ public partial class PlayerComposition : CharacterBody2D, IPistolPickupReceiver
         movement.Initialize(this);
         aimPivot.Initialize(this);
         _equipment.Initialize(aimPivot);
-        controller.Initialize(this, movement, _equipment, interactionDetector);
+        controller.Initialize(this, movement, aimPivot, _equipment, interactionDetector);
     }
 
     /// <inheritdoc/>
