@@ -10,10 +10,10 @@ The current playable slice includes:
 
 - A circular placeholder player and one red enemy that chases the player.
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
-- A Space-triggered directional dash followed by continuous acceleration while Space remains held.
+- A committed Space-triggered dash (not cancelled by early release), followed by continuous acceleration while Space remains held. With no movement key held, both use the mech's facing direction.
 - Collision against the arena boundaries during movement and boost.
 - A subtle reference grid with stronger major lines every four cells.
-- A camera that follows the player without positional lag and smoothly offsets toward the mouse.
+- A fixed-follow camera that keeps the player horizontally centered and below the viewport midpoint.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
@@ -58,7 +58,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
 - Scenes/Player.tscn — player body, controller, movement, equipment, aim, pistol, visuals and camera.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Camera/MouseOffsetCamera.cs — follows the player and offsets the camera toward the mouse.
+- Camera2D in Scenes/Player.tscn — keeps the player at a fixed lower-center screen position.
 - Scripts/Composition/MainComposition.cs — connects top-level actors.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
