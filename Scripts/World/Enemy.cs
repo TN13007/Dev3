@@ -1,3 +1,4 @@
+using Dev3.Validation;
 using Godot;
 
 namespace Dev3.World;
@@ -48,7 +49,7 @@ public partial class Enemy : CharacterBody2D, IDamageReceiver
             return;
         }
 
-        if (!float.IsFinite(Speed) || Speed < 0.0f)
+        if (!GameplayValueValidator.IsValidSpeed(Speed))
         {
             GD.PushError(
                 $"{nameof(Enemy)} at '{GetPath()}' has invalid Speed '{Speed}'. "

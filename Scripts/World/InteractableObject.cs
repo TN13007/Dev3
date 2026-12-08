@@ -1,3 +1,4 @@
+using Dev3.Validation;
 using Godot;
 
 namespace Dev3.World;
@@ -22,7 +23,7 @@ public partial class InteractableObject : Area2D
     /// <inheritdoc/>
     public override void _Ready()
     {
-        if (!float.IsFinite(InteractionRadius) || InteractionRadius <= 0.0f)
+        if (!GameplayValueValidator.IsValidRadius(InteractionRadius))
         {
             GD.PushError(
                 $"{nameof(InteractableObject)} at '{GetPath()}' has invalid InteractionRadius "

@@ -1,3 +1,4 @@
+using Dev3.Validation;
 using Godot;
 
 namespace Dev3.Player;
@@ -25,7 +26,7 @@ public partial class PlayerMovement : Node
         _body = body;
         _body.MotionMode = CharacterBody2D.MotionModeEnum.Floating;
 
-        if (!float.IsFinite(Speed) || Speed < 0.0f)
+        if (!GameplayValueValidator.IsValidSpeed(Speed))
         {
             GD.PushError(
                 $"{nameof(PlayerMovement)} at '{GetPath()}' has invalid Speed '{Speed}'. "
