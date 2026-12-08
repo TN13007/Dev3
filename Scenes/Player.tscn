@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://Scripts/Player/PlayerController.cs" id="1_controller"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.cs" id="2_movement"]
 [ext_resource type="Script" path="res://Scripts/Visuals/CirclePlaceholderVisual.cs" id="3_visual"]
-[ext_resource type="Script" path="res://Scripts/Camera/MouseOffsetCamera.cs" id="4_camera"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerAim.cs" id="5_aim"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerEquipment.cs" id="6_equipment"]
 [ext_resource type="Script" path="res://Scripts/Visuals/PistolPlaceholderVisual.cs" id="7_pistol_visual"]
@@ -22,8 +21,8 @@ motion_mode = 1
 script = ExtResource("0_composition")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -96)
 position_smoothing_enabled = false
-script = ExtResource("4_camera")
 
 [node name="AimPivot" type="Node2D" parent="."]
 script = ExtResource("5_aim")
