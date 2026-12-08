@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Composition/PlayerComposition.cs" id="0_composition"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerController.cs" id="1_controller"]
@@ -23,9 +23,15 @@ script = ExtResource("0_composition")
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -96)
 position_smoothing_enabled = false
+enabled = true
 
 [node name="AimPivot" type="Node2D" parent="."]
 script = ExtResource("5_aim")
+
+[node name="FacingMarker" type="Polygon2D" parent="AimPivot"]
+z_index = 1
+color = Color(0.20, 0.72, 0.92, 1)
+polygon = PackedVector2Array(18, 0, 8, -5, 8, 5)
 
 [node name="RightHand" type="Node2D" parent="AimPivot"]
 position = Vector2(17, 2)
