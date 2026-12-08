@@ -1,23 +1,48 @@
+using Dev3.World;
 using Godot;
 
 namespace Dev3.Player;
 
 /// <summary>
-/// Reads player movement input and forwards it to the movement component.
+/// Reads player input and forwards movement, interaction and item-use requests.
 /// </summary>
 public partial class PlayerController : Node
 {
-    private PlayerMovement _movement = null!;
+    private PlayerMovement? _movement;
+    private PlayerEquipment? _equipment;
+    private Area2D? _interactionDetector;
+    private Node2D? _actor;
 
-    /// <inheritdoc/>
-    public override void _Ready()
+    /// <summary>
+    /// Supplies the dependencies selected by the player scene composition.
+    /// </summary>
+    /// <param name="actor">The player actor passed to interaction targets.</param>
+    /// <param name="movement">The player's movement component.</param>
+    /// <param name="equipment">The player's equipment component.</param>
+    /// <param name="interactionDetector">The area used to find nearby interactables.</param>
+    public void Initialize(
+        Node2D actor,
+        PlayerMovement movement,
+        PlayerEquipment equipment,
+        Area2D interactionDetector)
     {
-        _movement = GetNode<PlayerMovement>("../PlayerMovement");
+        _actor = actor;
+        _movement = movement;
+        _equipment = equipment;
+        _interactionDetector = interactionDetector;
     }
 
     /// <inheritdoc/>
-    public override void _PhysicsProcess(double delta)
+    public override void _Process(double delta)
     {
+        if (_movement is null
+            || _equipment is null
+            || _interactionDetector is null
+            || _actor is null)
+        {
+            return;
+        }
+
         Vector2 direction = Input.GetVector(
             "move_left",
             "move_right",
@@ -25,5 +50,39 @@ public partial class PlayerController : Node
             "move_down");
 
         _movement.SetDirection(direction);
+
+        if (Input.IsActionJustPressed("interact"))
+        {
+            TryInteract();
+        }
+
+        if (Input.IsActionJustPressed("use"))
+        {
+            _equipment.Use();
+        }
+    }
+
+    private void TryInteract()
+    {
+        Area2D? interactionDetector = _interactionDetector;
+        Node2D? actor = _actor;
+
+        if (interactionDetector is null || actor is null)
+        {
+            return;
+        }
+
+        foreach (Area2D area in interactionDetector.GetOverlappingAreas())
+        {
+            if (area is not InteractableObject interactable)
+            {
+                continue;
+            }
+
+            if (interactable.TryInteract(actor))
+            {
+                return;
+            }
+        }
     }
 }

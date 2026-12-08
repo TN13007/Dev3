@@ -3,49 +3,43 @@ using Godot;
 namespace Dev3.Player;
 
 /// <summary>
-/// Tracks the player's simple weapon state and controls its held visuals.
+/// Tracks the currently equipped item and delegates use requests to it.
 /// </summary>
 public partial class PlayerEquipment : Node
 {
-    private Node2D _pistolVisual = null!;
-    private Node2D _leftHand = null!;
-    private Node2D _rightHand = null!;
+    private readonly EquipmentState _equipmentState = new();
+    private IEquipmentMount? _mount;
 
     /// <summary>
-    /// Gets whether the player has collected the pistol.
+    /// Supplies the equipment mount owned by the player aim pivot.
     /// </summary>
-    public bool HasPistol { get; private set; }
-
-    /// <inheritdoc/>
-    public override void _Ready()
+    /// <param name="mount">The child component exposing the mounted item and its visuals.</param>
+    public void Initialize(IEquipmentMount mount)
     {
-        _pistolVisual = GetNode<Node2D>("../AimPivot/PistolVisual");
-        _leftHand = GetNode<Node2D>("../AimPivot/LeftHand");
-        _rightHand = GetNode<Node2D>("../AimPivot/RightHand");
-
-        SetHeldVisualsVisible(false);
+        _mount = mount;
+        _mount.SetEquippedVisualsVisible(false);
     }
 
     /// <summary>
-    /// Equips the pistol if the player does not already have it.
+    /// Equips the pistol if no item is currently equipped.
     /// </summary>
     /// <returns>True when the pistol was equipped; otherwise, false.</returns>
     public bool EquipPistol()
     {
-        if (HasPistol)
+        if (_mount is null || !_equipmentState.TryEquip(_mount.UsableItem))
         {
             return false;
         }
 
-        HasPistol = true;
-        SetHeldVisualsVisible(true);
+        _mount.SetEquippedVisualsVisible(true);
         return true;
     }
 
-    private void SetHeldVisualsVisible(bool visible)
+    /// <summary>
+    /// Uses the currently equipped item when one is available.
+    /// </summary>
+    public void Use()
     {
-        _pistolVisual.Visible = visible;
-        _leftHand.Visible = visible;
-        _rightHand.Visible = visible;
+        _equipmentState.Use();
     }
 }

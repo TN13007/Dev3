@@ -14,7 +14,8 @@ The current playable slice includes:
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
-- One enemy with 3 HP that chases the player and takes 1 damage per hit.
+- One enemy with 3 HP, chasing the player and taking 1 damage per hit.
+- Interaction requests are checked again by the interactable before they are accepted.
 
 There is no ammo, reload, enemy attack, player health, wave spawning or pathfinding.
 
@@ -40,25 +41,30 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | S / Down | Move down |
 | D / Right | Move right |
 | Mouse | Aim the held pistol and shift the camera view toward the cursor |
-| E | Pick up a nearby object |
-| Left mouse button | Fire one hitscan shot after collecting the pistol |
+| E | Interact with a nearby object |
+| Left mouse button | Use the currently equipped item |
 
 ## Project structure
 
 - Scenes/Main.tscn — composes the arena, player, chasing enemy and pistol pickup.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
-- Scenes/InteractableObject.tscn — reusable proximity area that emits an interaction request when E is pressed nearby.
+- Scenes/InteractableObject.tscn — reusable proximity area that validates interaction range at acceptance.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
+- Scenes/Player.tscn — player body, controller, movement, equipment, aim, pistol, visuals and camera.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Player/ — player input, movement, mouse aim, equipment, shooting and muzzle flash.
-- Scripts/Visuals/ — reusable configurable placeholder visuals.
-- Scripts/World/InteractableObject.cs — detects nearby bodies, exposes an Inspector-configurable interaction radius and emits the interaction signal.
-- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
-- Scripts/World/Enemy.cs — follows the player, tracks 3 HP and is removed after taking enough hits.
-- Scripts/Player/PlayerEquipment.cs — simple one-pistol equipment state and held-visual visibility.
-- Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol placeholder.
-- Scripts/Camera/ — mouse-offset camera behavior.
-- docs/PROJECT-BRIEF.md — current product scope and non-goals.
+- Scripts/Camera/MouseOffsetCamera.cs — follows the player and offsets the camera toward the mouse.
+- Scripts/Composition/MainComposition.cs — connects top-level actors.
+- Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
+- Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
+- Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
+- Scripts/Validation/GameplayValueValidator.cs — shared finite/non-negative speed and finite/positive radius rules.
+- Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
+- Scripts/World/InteractableObject.cs — owns its local collision shape, validates overlap and emits accepted interaction requests.
+- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result through an actor capability contract.
+- Scripts/World/Enemy.cs — follows its injected target, validates exported configuration and delegates health rules.
+- Tests/Dev3.Tests/ — automated tests for deterministic health and equipment rules.
+- Tests/Godot/InteractionBoundarySmoke.tscn — headless physics smoke test for accepted and rejected interactions.
+- docs/PROJECT-BRIEF.md — current product scope and implementation boundaries.
 - docs/DECISIONS/ — consequential technical decisions.
 
 ## Configure the arena grid
@@ -83,4 +89,8 @@ Build the Godot C# project:
 
     dotnet build Dev3.csproj --configuration Release
 
-CI also runs the configured .NET build/test step. A successful build does not replace opening the project in Godot and testing the actual gameplay behavior.
+Run deterministic gameplay rule tests:
+
+    dotnet test Tests/Dev3.Tests/Dev3.Tests.csproj --configuration Release
+
+CI also downloads the matching Godot 4.7.2 .NET build, imports project resources in headless editor mode, and starts the configured main scene headlessly. These checks catch many project, C# and scene startup errors, but do not prove visual quality, input feel or the complete pickup/shoot/defeat flow. Perform that final gameplay smoke test in the Godot editor.

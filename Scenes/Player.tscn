@@ -1,26 +1,68 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
+[ext_resource type="Script" path="res://Scripts/Composition/PlayerComposition.cs" id="0_composition"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerController.cs" id="1_controller"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.cs" id="2_movement"]
 [ext_resource type="Script" path="res://Scripts/Visuals/CirclePlaceholderVisual.cs" id="3_visual"]
 [ext_resource type="Script" path="res://Scripts/Camera/MouseOffsetCamera.cs" id="4_camera"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerAim.cs" id="5_aim"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerEquipment.cs" id="6_equipment"]
-[ext_resource type="Script" path="res://Scripts/Visuals/PistolPlaceholderVisual.cs" id="7_pistol"]
-[ext_resource type="Script" path="res://Scripts/Player/PlayerShooting.cs" id="8_shooting"]
+[ext_resource type="Script" path="res://Scripts/Visuals/PistolPlaceholderVisual.cs" id="7_pistol_visual"]
 [ext_resource type="Script" path="res://Scripts/Player/MuzzleFlash.cs" id="9_muzzle_flash"]
+[ext_resource type="Script" path="res://Scripts/Player/Pistol.cs" id="10_pistol"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 16.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_interaction_detector"]
+radius = 16.0
+
 [node name="Player" type="CharacterBody2D"]
 motion_mode = 1
+script = ExtResource("0_composition")
 
-[node name="PlayerController" type="Node" parent="."]
-script = ExtResource("1_controller")
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = false
+script = ExtResource("4_camera")
 
-[node name="PlayerMovement" type="Node" parent="."]
-script = ExtResource("2_movement")
+[node name="AimPivot" type="Node2D" parent="."]
+script = ExtResource("5_aim")
+
+[node name="RightHand" type="Node2D" parent="AimPivot"]
+position = Vector2(17, 2)
+z_index = 1
+script = ExtResource("3_visual")
+Radius = 5.0
+FillColor = Color(0.20, 0.72, 0.92, 1)
+OutlineColor = Color(0.78, 0.94, 1, 1)
+
+[node name="Pistol" type="Node2D" parent="AimPivot"]
+visible = false
+script = ExtResource("10_pistol")
+
+[node name="Visual" type="Node2D" parent="AimPivot/Pistol"]
+position = Vector2(8, 0)
+z_index = 2
+script = ExtResource("7_pistol_visual")
+
+[node name="ShotRay" type="RayCast2D" parent="AimPivot/Pistol"]
+target_position = Vector2(1000, 0)
+collision_mask = 1
+enabled = true
+exclude_parent = true
+
+[node name="MuzzleFlash" type="Node2D" parent="AimPivot/Pistol"]
+position = Vector2(37, 0)
+z_index = 3
+script = ExtResource("9_muzzle_flash")
+
+[node name="LeftHand" type="Node2D" parent="AimPivot"]
+position = Vector2(17, -2)
+z_index = 1
+script = ExtResource("3_visual")
+Radius = 5.0
+FillColor = Color(0.20, 0.72, 0.92, 1)
+OutlineColor = Color(0.78, 0.94, 1, 1)
 
 [node name="PlayerEquipment" type="Node" parent="."]
 script = ExtResource("6_equipment")
@@ -31,44 +73,15 @@ script = ExtResource("3_visual")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_player")
 
-[node name="AimPivot" type="Node2D" parent="."]
-script = ExtResource("5_aim")
+[node name="InteractionDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
 
-[node name="PistolVisual" type="Node2D" parent="AimPivot"]
-position = Vector2(8, 0)
-z_index = 2
-script = ExtResource("7_pistol")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionDetector"]
+shape = SubResource("CircleShape2D_interaction_detector")
 
-[node name="LeftHand" type="Node2D" parent="AimPivot"]
-position = Vector2(17, -2)
-z_index = 1
-script = ExtResource("3_visual")
-Radius = 5.0
-FillColor = Color(0.20, 0.72, 0.92, 1)
-OutlineColor = Color(0.78, 0.94, 1, 1)
+[node name="PlayerMovement" type="Node" parent="."]
+script = ExtResource("2_movement")
 
-[node name="RightHand" type="Node2D" parent="AimPivot"]
-position = Vector2(17, 2)
-z_index = 1
-script = ExtResource("3_visual")
-Radius = 5.0
-FillColor = Color(0.20, 0.72, 0.92, 1)
-OutlineColor = Color(0.78, 0.94, 1, 1)
-
-[node name="ShotRay" type="RayCast2D" parent="AimPivot"]
-target_position = Vector2(1000, 0)
-collision_mask = 1
-enabled = true
-exclude_parent = true
-
-[node name="MuzzleFlash" type="Node2D" parent="AimPivot"]
-position = Vector2(37, 0)
-z_index = 3
-script = ExtResource("9_muzzle_flash")
-
-[node name="PlayerShooting" type="Node" parent="."]
-script = ExtResource("8_shooting")
-
-[node name="Camera2D" type="Camera2D" parent="."]
-position_smoothing_enabled = false
-script = ExtResource("4_camera")
+[node name="PlayerController" type="Node" parent="."]
+script = ExtResource("1_controller")

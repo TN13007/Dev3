@@ -1,9 +1,10 @@
+using Dev3.Validation;
 using Godot;
 
 namespace Dev3.World;
 
 /// <summary>
-/// Detects nearby player bodies and emits an interaction request when E is pressed.
+/// Exposes an interaction request and validates the actor at the acceptance boundary.
 /// </summary>
 public partial class InteractableObject : Area2D
 {
@@ -14,7 +15,7 @@ public partial class InteractableObject : Area2D
     public float InteractionRadius { get; set; } = 36.0f;
 
     /// <summary>
-    /// Raised when an overlapping body requests interaction with this object.
+    /// Raised when an actor requests interaction with this object.
     /// </summary>
     [Signal]
     public delegate void InteractedEventHandler(Node2D actor);
@@ -22,24 +23,44 @@ public partial class InteractableObject : Area2D
     /// <inheritdoc/>
     public override void _Ready()
     {
-        CollisionShape2D collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
-        CircleShape2D interactionShape = (CircleShape2D)collisionShape.Shape!.Duplicate();
+        if (!GameplayValueValidator.IsValidRadius(InteractionRadius))
+        {
+            GD.PushError(
+                $"{nameof(InteractableObject)} at '{GetPath()}' has invalid InteractionRadius "
+                + $"'{InteractionRadius}'. The radius must be a finite value greater than zero.");
+            Monitoring = false;
+            return;
+        }
+
+        CollisionShape2D? collisionShape = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
+
+        if (collisionShape?.Shape is not CircleShape2D originalShape)
+        {
+            GD.PushError(
+                $"{nameof(InteractableObject)} at '{GetPath()}' requires child 'CollisionShape2D' "
+                + "with a CircleShape2D resource.");
+            Monitoring = false;
+            return;
+        }
+
+        CircleShape2D interactionShape = (CircleShape2D)originalShape.Duplicate();
         interactionShape.Radius = InteractionRadius;
         collisionShape.Shape = interactionShape;
     }
 
-    /// <inheritdoc/>
-    public override void _PhysicsProcess(double delta)
+    /// <summary>
+    /// Attempts interaction and emits the request only when the actor is still in range.
+    /// </summary>
+    /// <param name="actor">The actor requesting the interaction.</param>
+    /// <returns>True when the request was accepted; otherwise, false.</returns>
+    public bool TryInteract(Node2D actor)
     {
-        if (!Input.IsActionJustPressed("interact"))
+        if (actor is not PhysicsBody2D body || !OverlapsBody(body))
         {
-            return;
+            return false;
         }
 
-        foreach (Node2D body in GetOverlappingBodies())
-        {
-            EmitSignal(SignalName.Interacted, body);
-            return;
-        }
+        EmitSignal(SignalName.Interacted, actor);
+        return true;
     }
 }
