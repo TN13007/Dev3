@@ -55,12 +55,13 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/Camera/MouseOffsetCamera.cs — follows the player and offsets the camera toward the mouse.
 - Scripts/Composition/MainComposition.cs — connects top-level actors.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
-- Scripts/Player/ — player input, movement, mouse aim, equipment, shooting and muzzle flash.
+- Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
+- Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
 - Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
 - Scripts/World/InteractableObject.cs — owns its local collision shape, validates overlap and emits accepted interaction requests.
 - Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result through an actor capability contract.
-- Scripts/World/Enemy.cs — follows its injected target, validates configuration, tracks 3 HP and is removed after taking enough hits.
-- Scripts/Visuals/ — reusable configurable placeholder visuals.
+- Scripts/World/Enemy.cs — follows its injected target, validates exported configuration and delegates health rules.
+- Tests/Dev3.Tests/ — automated tests for deterministic health and equipment rules.
 - docs/PROJECT-BRIEF.md — current product scope and implementation boundaries.
 - docs/DECISIONS/ — consequential technical decisions.
 
@@ -86,4 +87,8 @@ Build the Godot C# project:
 
     dotnet build Dev3.csproj --configuration Release
 
-CI also runs the configured repository and .NET checks. A successful build does not replace opening the project in Godot and testing the actual gameplay behavior.
+Run deterministic gameplay rule tests:
+
+    dotnet test Tests/Dev3.Tests/Dev3.Tests.csproj --configuration Release
+
+CI also downloads the matching Godot 4.7.2 .NET build, imports project resources in headless editor mode, and starts the configured main scene headlessly. These checks catch many project, C# and scene startup errors, but do not prove visual quality, input feel or the complete pickup/shoot/defeat flow. Perform that final gameplay smoke test in the Godot editor.

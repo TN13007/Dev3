@@ -8,24 +8,24 @@ namespace Dev3.World;
 public partial class Enemy : CharacterBody2D, IDamageReceiver
 {
     /// <summary>
-    /// Gets or sets the enemy movement speed in pixels per second.
+    /// Gets or sets the enemy movement speed in pixels per second. Valid values are finite and non-negative.
     /// </summary>
     [Export]
     public float Speed { get; set; } = 110.0f;
 
     /// <summary>
-    /// Gets or sets the enemy starting health.
+    /// Gets or sets the enemy starting health. Valid values are greater than zero.
     /// </summary>
     [Export]
     public int MaxHealth { get; set; } = 3;
 
     private CharacterBody2D? _target;
-    private int _health;
+    private HealthState? _healthState;
 
     /// <summary>
-    /// Gets the enemy's current health.
+    /// Gets the enemy's current health, or zero when its configuration was rejected.
     /// </summary>
-    public int Health => _health;
+    public int Health => _healthState?.CurrentHealth ?? 0;
 
     /// <summary>
     /// Supplies the actor this enemy should chase.
@@ -44,7 +44,7 @@ public partial class Enemy : CharacterBody2D, IDamageReceiver
             GD.PushError(
                 $"{nameof(Enemy)} at '{GetPath()}' has invalid MaxHealth '{MaxHealth}'. "
                 + "MaxHealth must be greater than zero.");
-            SetPhysicsProcess(false);
+            RejectConfiguration();
             return;
         }
 
@@ -53,11 +53,11 @@ public partial class Enemy : CharacterBody2D, IDamageReceiver
             GD.PushError(
                 $"{nameof(Enemy)} at '{GetPath()}' has invalid Speed '{Speed}'. "
                 + "Speed must be a finite value greater than or equal to zero.");
-            SetPhysicsProcess(false);
+            RejectConfiguration();
             return;
         }
 
-        _health = MaxHealth;
+        _healthState = new HealthState(MaxHealth);
         MotionMode = MotionModeEnum.Floating;
     }
 
@@ -80,16 +80,23 @@ public partial class Enemy : CharacterBody2D, IDamageReceiver
     /// <param name="damage">The amount of health to remove.</param>
     public void TakeDamage(int damage)
     {
-        if (damage <= 0 || _health <= 0)
+        if (_healthState is null || !_healthState.TryApplyDamage(damage))
         {
             return;
         }
 
-        _health = Mathf.Max(0, _health - damage);
-
-        if (_health == 0)
+        if (_healthState.IsDefeated)
         {
             QueueFree();
         }
+    }
+
+    private void RejectConfiguration()
+    {
+        SetPhysicsProcess(false);
+        SetProcess(false);
+        CollisionLayer = 0;
+        CollisionMask = 0;
+        QueueFree();
     }
 }

@@ -29,11 +29,13 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 - PlayerComposition connects the player's controller, movement, equipment, interaction detector, pistol and hand visuals.
 - PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths.
 - PlayerMovement receives the body it controls; it does not assume its parent is the player body.
-- PlayerEquipment receives its pistol and held visuals; it owns the currently equipped IUsable reference.
+- PlayerEquipment receives its pistol and held visuals; EquipmentState owns the one-item equipment rule independently of Godot.
 - Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
 - InteractableObject owns its local collision shape and validates that the requesting physics body is still overlapping before emitting Interacted.
-- Enemy owns its health and movement, validates exported health/speed values and receives its chase target from scene composition.
+- Enemy owns movement and delegates health/damage rules to HealthState; invalid health or movement configuration is rejected and the invalid enemy is removed.
+- HealthState requires positive maximum health, ignores non-positive damage and damage after defeat, and clamps overkill at zero.
+- Audited movement speeds must be finite and non-negative. InteractionRadius must be finite and greater than zero.
 - Scene composition is the intentional place that knows the authored scene hierarchy. Gameplay components should not discover unrelated collaborators through parent or sibling paths.
 
 ## Constraints
@@ -47,9 +49,16 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 
 - Ammo, reload, automatic fire, fire-rate systems or weapon switching.
 - Enemy attacks, player health, waves, spawning, pathfinding or combat balancing.
-- Damage types, reusable health/damage frameworks, components or event buses.
+- Damage types, reusable combat frameworks, buffs or a modifier registry.
 - Recoil, sound, particles, polished art or animation.
 - Inventory UI, progression, economy or upgrades.
+
+## Automated verification
+
+- Unit tests cover HealthState initialization, invalid maximum health, positive damage, non-positive damage, overkill and damage after defeat.
+- Unit tests cover equipping one usable item, rejecting null/conflicting items and using only the equipped item.
+- CI runs repository checks, the .NET build and test suite, Godot 4.7.2 .NET headless resource import, and a main-scene startup smoke test.
+- Headless checks do not replace manual gameplay verification of movement, pickup, aiming, firing and enemy defeat.
 
 ## Acceptance criteria
 

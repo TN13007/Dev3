@@ -7,8 +7,8 @@ namespace Dev3.Player;
 /// </summary>
 public partial class PlayerEquipment : Node
 {
+    private readonly EquipmentState _equipmentState = new();
     private Pistol? _pistol;
-    private IUsable? _currentItem;
     private Node2D? _leftHand;
     private Node2D? _rightHand;
 
@@ -32,12 +32,11 @@ public partial class PlayerEquipment : Node
     /// <returns>True when the pistol was equipped; otherwise, false.</returns>
     public bool EquipPistol()
     {
-        if (_currentItem is not null || _pistol is null)
+        if (_pistol is null || !_equipmentState.TryEquip(_pistol))
         {
             return false;
         }
 
-        _currentItem = _pistol;
         SetHeldVisualsVisible(true);
         return true;
     }
@@ -47,7 +46,7 @@ public partial class PlayerEquipment : Node
     /// </summary>
     public void Use()
     {
-        _currentItem?.Use();
+        _equipmentState.Use();
     }
 
     private void SetHeldVisualsVisible(bool visible)
