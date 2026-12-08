@@ -1,6 +1,8 @@
 # Dev3
 
-Dev3 is a small top-down 2D game project exploring how core game mechanics can be preserved while their presentation and production scope are simplified. It is mechanics-first and is not locked to a particular genre.
+Dev3 is a top-down 2D mech-action project. The intended game centers on directly piloting one mech, with solo and crewed operating configurations and character-driven preparation between combat encounters.
+
+The repository currently contains a small mechanics-first combat prototype. The intended product direction is documented in [docs/GDD.md](docs/GDD.md); the implemented slice and technical boundaries are documented separately in [docs/PROJECT-BRIEF.md](docs/PROJECT-BRIEF.md).
 
 ## Current prototype
 
@@ -17,7 +19,7 @@ The current playable slice includes:
 - One enemy with 3 HP, chasing the player and taking 1 damage per hit.
 - Interaction requests are checked again by the interactable before they are accepted.
 
-There is no ammo, reload, enemy attack, player health, wave spawning or pathfinding.
+There is no ammo, reload, enemy attack, player health, wave spawning or pathfinding in the current prototype.
 
 ## Requirements
 
@@ -64,7 +66,8 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/World/Enemy.cs — follows its injected target, validates exported configuration and delegates health rules.
 - Tests/Dev3.Tests/ — automated tests for deterministic health and equipment rules.
 - Tests/Godot/InteractionBoundarySmoke.tscn — headless physics smoke test for accepted and rejected interactions.
-- docs/PROJECT-BRIEF.md — current product scope and implementation boundaries.
+- docs/GDD.md — intended game vision, gameplay pillars, pilot/crew model, progression direction and open design decisions.
+- docs/PROJECT-BRIEF.md — current playable scope and implementation boundaries.
 - docs/DECISIONS/ — consequential technical decisions.
 
 ## Configure the arena grid
