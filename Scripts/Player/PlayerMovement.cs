@@ -36,7 +36,7 @@ public partial class PlayerMovement : Node
     /// Gets or sets the maximum speed while boost is held, in pixels per second.
     /// </summary>
     [Export]
-    public float MaxBoostSpeed { get; set; } = 900.0f;
+    public float MaxBoostSpeed { get; set; } = 1100.0f;
 
     private CharacterBody2D? _body;
     private Vector2 _direction;
