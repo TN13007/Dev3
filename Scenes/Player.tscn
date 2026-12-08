@@ -21,30 +21,20 @@ radius = 16.0
 motion_mode = 1
 script = ExtResource("0_composition")
 
-[node name="PlayerController" type="Node" parent="."]
-script = ExtResource("1_controller")
-
-[node name="PlayerMovement" type="Node" parent="."]
-script = ExtResource("2_movement")
-
-[node name="PlayerEquipment" type="Node" parent="."]
-script = ExtResource("6_equipment")
-
-[node name="InteractionDetector" type="Area2D" parent="."]
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionDetector"]
-shape = SubResource("CircleShape2D_interaction_detector")
-
-[node name="Visual" type="Node2D" parent="."]
-script = ExtResource("3_visual")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_player")
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = false
+script = ExtResource("4_camera")
 
 [node name="AimPivot" type="Node2D" parent="."]
 script = ExtResource("5_aim")
+
+[node name="RightHand" type="Node2D" parent="AimPivot"]
+position = Vector2(17, 2)
+z_index = 1
+script = ExtResource("3_visual")
+Radius = 5.0
+FillColor = Color(0.20, 0.72, 0.92, 1)
+OutlineColor = Color(0.78, 0.94, 1, 1)
 
 [node name="Pistol" type="Node2D" parent="AimPivot"]
 visible = false
@@ -74,14 +64,24 @@ Radius = 5.0
 FillColor = Color(0.20, 0.72, 0.92, 1)
 OutlineColor = Color(0.78, 0.94, 1, 1)
 
-[node name="RightHand" type="Node2D" parent="AimPivot"]
-position = Vector2(17, 2)
-z_index = 1
-script = ExtResource("3_visual")
-Radius = 5.0
-FillColor = Color(0.20, 0.72, 0.92, 1)
-OutlineColor = Color(0.78, 0.94, 1, 1)
+[node name="PlayerEquipment" type="Node" parent="."]
+script = ExtResource("6_equipment")
 
-[node name="Camera2D" type="Camera2D" parent="."]
-position_smoothing_enabled = false
-script = ExtResource("4_camera")
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("3_visual")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_player")
+
+[node name="InteractionDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionDetector"]
+shape = SubResource("CircleShape2D_interaction_detector")
+
+[node name="PlayerMovement" type="Node" parent="."]
+script = ExtResource("2_movement")
+
+[node name="PlayerController" type="Node" parent="."]
+script = ExtResource("1_controller")
