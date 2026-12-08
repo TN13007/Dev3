@@ -64,14 +64,22 @@ public partial class PlayerController : Node
 
     private void TryInteract()
     {
-        foreach (Area2D area in _interactionDetector.GetOverlappingAreas())
+        Area2D? interactionDetector = _interactionDetector;
+        Node2D? actor = _actor;
+
+        if (interactionDetector is null || actor is null)
+        {
+            return;
+        }
+
+        foreach (Area2D area in interactionDetector.GetOverlappingAreas())
         {
             if (area is not InteractableObject interactable)
             {
                 continue;
             }
 
-            if (interactable.TryInteract(_actor!))
+            if (interactable.TryInteract(actor))
             {
                 return;
             }

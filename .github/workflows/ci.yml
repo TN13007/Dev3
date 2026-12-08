@@ -107,8 +107,8 @@ jobs:
           chmod +x "$godot_bin"
           "$godot_bin" --version
           echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
-      - name: Build C# project
-        run: dotnet build Dev3.csproj --configuration Release
+      - name: Build C# project for Godot runtime
+        run: dotnet build Dev3.csproj --configuration Debug
       - name: Import project resources
         shell: bash
         run: |
