@@ -143,7 +143,7 @@ These are current prototype controls, not a final input specification. Mech-spec
 
 Movement is a foundational part of the combat experience. It should be responsive, readable and consistent with the mech's weight class.
 
-The current control prototype uses constant-speed directional movement plus a mobility action: pressing Space while moving triggers one short dash in the captured movement direction; continuing to hold Space then accelerates the mech toward a boosted maximum speed. Releasing Space ends the boost and restores normal movement speed. This is a prototype control decision, not a finalized rule for every mech class.
+The current control prototype uses constant-speed directional movement plus a mobility action: pressing Space commits the mech to one dash in the current movement direction, or its horizontal facing direction when no movement key is held. The dash completes even if Space is released early. Continuing to hold Space after the dash accelerates the mech toward a boosted maximum speed; releasing Space ends boost after the committed dash completes. Mouse position controls horizontal facing only, while the camera keeps the player at a fixed lower-center screen position. These are prototype control decisions, not finalized rules for every mech class.
 
 Movement should be validated through actual gameplay before adding complexity. Class-specific acceleration, deceleration, turning response, dash tuning and other mobility options remain open.
 
