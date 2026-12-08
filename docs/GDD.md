@@ -143,9 +143,9 @@ These are current prototype controls, not a final input specification. Mech-spec
 
 Movement is a foundational part of the combat experience. It should be responsive, readable and consistent with the mech's weight class.
 
-The design may distinguish mech classes through movement characteristics such as acceleration, deceleration, turning response or mobility options. The exact model is not yet decided.
+The current control prototype uses constant-speed directional movement plus a mobility action: pressing Space while moving triggers one short dash in the captured movement direction; continuing to hold Space then accelerates the mech toward a boosted maximum speed. Releasing Space ends the boost and restores normal movement speed. This is a prototype control decision, not a finalized rule for every mech class.
 
-Movement should be validated through actual gameplay before adding complexity.
+Movement should be validated through actual gameplay before adding complexity. Class-specific acceleration, deceleration, turning response, dash tuning and other mobility options remain open.
 
 ### 6.3 Aiming and Attacks
 
@@ -314,7 +314,7 @@ The following decisions are intentionally unresolved:
 | Whether relationships directly affect combat stats | Undecided |
 | Buff and synergy rules | Undecided |
 | Weapon categories and combat resources | Undecided |
-| Defensive actions and mobility abilities | Undecided |
+| Defensive actions and mobility abilities | Prototype uses one directional dash on Space press followed by continuous boost while held; class-specific tuning and other defensive actions remain undecided |
 | Enemy archetypes and boss structure | Undecided |
 | Narrative structure and out-of-combat location | Undecided |
 
