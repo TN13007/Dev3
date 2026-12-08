@@ -3,15 +3,18 @@ using Godot;
 namespace Dev3.Player;
 
 /// <summary>
-/// Owns the aim pivot's direct equipment children and rotates toward the mouse cursor.
+/// Owns the aim pivot's direct equipment children and faces horizontally toward the mouse.
 /// </summary>
 public partial class PlayerAim : Node2D, IEquipmentMount
 {
-    private const float MinimumAimDistanceSquared = 4.0f;
-
     private Pistol? _pistol;
     private Node2D? _leftHand;
     private Node2D? _rightHand;
+
+    /// <summary>
+    /// Gets the horizontal direction the mech is currently facing.
+    /// </summary>
+    public Vector2 FacingDirection => Vector2.Right.Rotated(GlobalRotation).Normalized();
 
     /// <inheritdoc/>
     public IUsable? UsableItem => _pistol;
@@ -58,14 +61,15 @@ public partial class PlayerAim : Node2D, IEquipmentMount
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
-        Vector2 aimDirection = GetGlobalMousePosition() - GlobalPosition;
+        Vector2 mousePosition = GetViewport().GetMousePosition();
+        float viewportCenterX = GetViewportRect().Size.X * 0.5f;
 
-        if (aimDirection.LengthSquared() <= MinimumAimDistanceSquared)
+        if (Mathf.IsEqualApprox(mousePosition.X, viewportCenterX))
         {
             return;
         }
 
-        GlobalRotation = aimDirection.Angle();
+        Rotation = mousePosition.X < viewportCenterX ? Mathf.Pi : 0.0f;
     }
 
     private T? GetRequiredChild<T>(string childName) where T : Node
