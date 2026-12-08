@@ -11,8 +11,9 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 ## Current Playable Slice
 
 - Move around a bounded arena with WASD or arrow keys.
-- Press Space while moving to perform one directional dash; keep holding Space after the dash to accelerate continuously up to the boost speed. Releasing Space restores normal movement speed.
-- Aim toward the mouse cursor.
+- Press Space once to commit to a directional dash. WASD/arrow input selects the dash direction; with no movement input, the mech dashes in its current facing direction. Releasing Space early does not interrupt the dash.
+- Keep holding Space after the dash to accelerate in the current movement direction, or in the facing direction when no movement key is held. Releasing Space ends boost after any active dash completes.
+- The camera keeps the player horizontally centered and below the viewport midpoint. The mouse controls horizontal facing only: left half faces left, right half faces right.
 - Pick up one pistol by pressing E nearby.
 - Use the currently equipped item with the left mouse button.
 - The pistol performs one hitscan shot per use through its own RayCast2D and displays a brief muzzle flash.
@@ -36,9 +37,9 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 - MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree.
 - PlayerComposition connects the player's controller, movement, equipment, interaction detector and aim component through direct-child dependencies.
 - PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths.
-- PlayerMovement receives the body it controls; it does not assume its parent is the player body. It owns movement velocity, dash timing and boost acceleration; it does not poll input.
+- PlayerMovement receives the body it controls; it does not assume its parent is the player body. It owns movement velocity, a committed dash that cannot be cancelled by releasing Space, and sustained boost acceleration; it does not poll input.
 - PlayerEquipment receives its equipment mount; EquipmentState owns the one-item equipment rule independently of Godot.
-- PlayerAim owns and resolves its direct children, including the pistol and hand visuals.
+- PlayerAim owns and resolves its direct children, including the pistol and hand visuals; it exposes a horizontal facing direction based on the mouse's left/right screen position.
 - Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
 - InteractableObject owns its local collision shape and validates that the requesting physics body is still overlapping before emitting Interacted.
@@ -80,7 +81,9 @@ The detailed design status and unresolved questions are tracked in the [GDD](GDD
 
 - Player movement, dash/boost, collision, camera, aiming and pickup continue to work.
 - Dash occurs once per Space press in the movement direction captured at activation.
-- Holding Space after the dash accelerates movement up to MaxBoostSpeed; releasing Space restores Speed.
+- Holding Space after the dash accelerates movement up to MaxBoostSpeed; releasing Space does not cancel the committed dash and ends boost once the dash is complete.
+- With no movement key held, dash and boost use the mech's current horizontal facing direction.
+- The mouse changes facing left/right only; the player remains at a fixed lower-center screen position.
 - Diagonal movement remains normalized during normal movement and boost.
 - Arena collision constrains movement during normal movement, dash and boost.
 - The enemy moves toward the player and cannot pass through arena walls.
