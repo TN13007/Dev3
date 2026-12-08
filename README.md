@@ -12,11 +12,12 @@ The current playable slice includes:
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
+- A vertical screen-center guide that remains fixed to the viewport.
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
-- One enemy with 3 HP, chasing the player and taking 1 damage per hit.
+- One enemy with 3 HP, chasing the player and taking 1 damage per shot.
 - Interaction requests are checked again by the interactable before they are accepted.
 
 There is no ammo, reload, enemy attack, player health, wave spawning or pathfinding in the current prototype.
@@ -58,6 +59,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/Composition/MainComposition.cs — connects top-level actors.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
+- Scripts/Visuals/ScreenCenterGuide.cs — draws a viewport-fixed vertical line through the screen center.
 - Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
 - Scripts/Validation/GameplayValueValidator.cs — shared finite/non-negative speed and finite/positive radius rules.
 - Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
