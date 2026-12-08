@@ -57,6 +57,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
 - Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
+- Scripts/Validation/GameplayValueValidator.cs — shared finite/non-negative speed and finite/positive radius rules.
 - Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
 - Scripts/World/InteractableObject.cs — owns its local collision shape, validates overlap and emits accepted interaction requests.
 - Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result through an actor capability contract.
