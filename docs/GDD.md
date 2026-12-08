@@ -126,14 +126,17 @@ Do not treat relationship-based stat bonuses as a locked requirement.
 
 ### 6.1 Perspective and Control
 
-The current prototype uses a 2D top-down perspective. The player controls movement and aims independently with the mouse.
+The current prototype uses a 2D top-down perspective. The player moves with WASD/arrow keys; mouse position left or right of screen center controls horizontal facing. The camera keeps the player at a fixed lower-center screen position.
 
 Current prototype controls:
 
 | Input | Current action |
 |---|---|
 | WASD / Arrow keys | Move |
-| Mouse | Aim |
+| Space (press) | Commit to one dash; use facing direction when no movement key is held |
+| Space (hold) | Continue accelerating after the dash |
+| Release Space | End boost after any active dash completes |
+| Mouse left/right | Face left or right |
 | E | Interact with a nearby object |
 | Left mouse button | Use the equipped item |
 
@@ -149,7 +152,7 @@ Movement should be validated through actual gameplay before adding complexity. C
 
 ### 6.3 Aiming and Attacks
 
-The current prototype has mouse aiming and a pistol that performs a hitscan shot. This is a technical starting point, not a final weapon design.
+The current prototype has horizontal mouse-facing and a pistol that performs a hitscan shot in the facing direction. This is a technical starting point, not a final weapon design.
 
 Future combat design should define:
 - Weapon categories and their intended roles.
