@@ -49,12 +49,12 @@ jobs:
           fi
       - name: Set up .NET from global.json
         if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('global.json') != '' }}
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Set up .NET default SDK
         if: ${{ steps.detect.outputs.has_dotnet == 'true' && hashFiles('global.json') == '' }}
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
       - name: Restore, build and test solution
@@ -86,7 +86,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Set up .NET from global.json
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Install Godot .NET 4.7.2
