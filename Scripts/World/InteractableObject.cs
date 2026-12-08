@@ -3,7 +3,7 @@ using Godot;
 namespace Dev3.World;
 
 /// <summary>
-/// Exposes an interaction request for nearby player-controlled actors.
+/// Exposes an interaction request and validates the actor at the acceptance boundary.
 /// </summary>
 public partial class InteractableObject : Area2D
 {
@@ -22,18 +22,44 @@ public partial class InteractableObject : Area2D
     /// <inheritdoc/>
     public override void _Ready()
     {
-        CollisionShape2D collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
-        CircleShape2D interactionShape = (CircleShape2D)collisionShape.Shape!.Duplicate();
+        if (!float.IsFinite(InteractionRadius) || InteractionRadius <= 0.0f)
+        {
+            GD.PushError(
+                $"{nameof(InteractableObject)} at '{GetPath()}' has invalid InteractionRadius "
+                + $"'{InteractionRadius}'. The radius must be a finite value greater than zero.");
+            Monitoring = false;
+            return;
+        }
+
+        CollisionShape2D? collisionShape = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
+
+        if (collisionShape?.Shape is not CircleShape2D originalShape)
+        {
+            GD.PushError(
+                $"{nameof(InteractableObject)} at '{GetPath()}' requires child 'CollisionShape2D' "
+                + "with a CircleShape2D resource.");
+            Monitoring = false;
+            return;
+        }
+
+        CircleShape2D interactionShape = (CircleShape2D)originalShape.Duplicate();
         interactionShape.Radius = InteractionRadius;
         collisionShape.Shape = interactionShape;
     }
 
     /// <summary>
-    /// Requests interaction with this object on behalf of an actor.
+    /// Attempts interaction and emits the request only when the actor is still in range.
     /// </summary>
     /// <param name="actor">The actor requesting the interaction.</param>
-    public void Interact(Node2D actor)
+    /// <returns>True when the request was accepted; otherwise, false.</returns>
+    public bool TryInteract(Node2D actor)
     {
+        if (actor is not PhysicsBody2D body || !OverlapsBody(body))
+        {
+            return false;
+        }
+
         EmitSignal(SignalName.Interacted, actor);
+        return true;
     }
 }

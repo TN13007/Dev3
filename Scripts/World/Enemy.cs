@@ -3,9 +3,9 @@ using Godot;
 namespace Dev3.World;
 
 /// <summary>
-/// Chases the player and is removed when its health reaches zero.
+/// Chases an explicitly supplied target and is removed when its health reaches zero.
 /// </summary>
-public partial class Enemy : CharacterBody2D
+public partial class Enemy : CharacterBody2D, IDamageReceiver
 {
     /// <summary>
     /// Gets or sets the enemy movement speed in pixels per second.
@@ -19,7 +19,7 @@ public partial class Enemy : CharacterBody2D
     [Export]
     public int MaxHealth { get; set; } = 3;
 
-    private CharacterBody2D _player = null!;
+    private CharacterBody2D? _target;
     private int _health;
 
     /// <summary>
@@ -27,10 +27,36 @@ public partial class Enemy : CharacterBody2D
     /// </summary>
     public int Health => _health;
 
+    /// <summary>
+    /// Supplies the actor this enemy should chase.
+    /// </summary>
+    /// <param name="target">The target actor.</param>
+    public void Initialize(CharacterBody2D target)
+    {
+        _target = target;
+    }
+
     /// <inheritdoc/>
     public override void _Ready()
     {
-        _player = GetParent().GetNode<CharacterBody2D>("Player");
+        if (MaxHealth <= 0)
+        {
+            GD.PushError(
+                $"{nameof(Enemy)} at '{GetPath()}' has invalid MaxHealth '{MaxHealth}'. "
+                + "MaxHealth must be greater than zero.");
+            SetPhysicsProcess(false);
+            return;
+        }
+
+        if (!float.IsFinite(Speed) || Speed < 0.0f)
+        {
+            GD.PushError(
+                $"{nameof(Enemy)} at '{GetPath()}' has invalid Speed '{Speed}'. "
+                + "Speed must be a finite value greater than or equal to zero.");
+            SetPhysicsProcess(false);
+            return;
+        }
+
         _health = MaxHealth;
         MotionMode = MotionModeEnum.Floating;
     }
@@ -38,7 +64,12 @@ public partial class Enemy : CharacterBody2D
     /// <inheritdoc/>
     public override void _PhysicsProcess(double delta)
     {
-        Vector2 direction = GlobalPosition.DirectionTo(_player.GlobalPosition);
+        if (_target is null || !GodotObject.IsInstanceValid(_target))
+        {
+            return;
+        }
+
+        Vector2 direction = GlobalPosition.DirectionTo(_target.GlobalPosition);
         Velocity = direction * Speed;
         MoveAndSlide();
     }

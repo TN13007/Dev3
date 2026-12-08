@@ -1,5 +1,6 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
+[ext_resource type="Script" path="res://Scripts/Composition/PlayerComposition.cs" id="0_composition"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerController.cs" id="1_controller"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.cs" id="2_movement"]
 [ext_resource type="Script" path="res://Scripts/Visuals/CirclePlaceholderVisual.cs" id="3_visual"]
@@ -18,6 +19,7 @@ radius = 16.0
 
 [node name="Player" type="CharacterBody2D"]
 motion_mode = 1
+script = ExtResource("0_composition")
 
 [node name="PlayerController" type="Node" parent="."]
 script = ExtResource("1_controller")

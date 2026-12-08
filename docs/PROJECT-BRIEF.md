@@ -25,15 +25,16 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 
 ## Implementation boundaries
 
-- PlayerController is the single input entry point: it reads movement, interaction and item-use input, then delegates each request.
-- PlayerMovement applies movement to the CharacterBody2D and does not read input.
-- PlayerController's interaction detector finds nearby InteractableObject areas; InteractableObject exposes an Interact(actor) request and does not poll input.
-- PistolPickup handles the pistol-specific pickup result and asks PlayerEquipment to equip the pistol.
-- PlayerEquipment owns the currently equipped IUsable reference and forwards Use() to that one item only.
-- IUsable defines the common Use() contract; Pistol implements it and owns the shot RayCast2D, muzzle flash and damage application to Enemy.
-- PlayerAim independently rotates AimPivot toward the mouse; it does not handle item input or firing.
-- Enemy movement is direct steering toward the player using CharacterBody2D movement and collision.
-- Enemy health is a small integer owned by the Enemy node; no health component or shared damage framework.
+- MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree.
+- PlayerComposition connects the player's controller, movement, equipment, interaction detector, pistol and hand visuals.
+- PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths.
+- PlayerMovement receives the body it controls; it does not assume its parent is the player body.
+- PlayerEquipment receives its pistol and held visuals; it owns the currently equipped IUsable reference.
+- Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
+- PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
+- InteractableObject owns its local collision shape and validates that the requesting physics body is still overlapping before emitting Interacted.
+- Enemy owns its health and movement, validates exported health/speed values and receives its chase target from scene composition.
+- Scene composition is the intentional place that knows the authored scene hierarchy. Gameplay components should not discover unrelated collaborators through parent or sibling paths.
 
 ## Constraints
 
@@ -58,3 +59,6 @@ Dev3 is a small top-down 2D game project exploring how recognizable game mechani
 - After pickup, each left-click sends one Use() request to the equipped item, which is the pistol in this prototype.
 - The pistol's ray does not hit the player.
 - A shot that hits the enemy removes exactly 1 HP; the enemy remains after two hits and disappears after the third.
+- Scene composition reports missing required dependencies clearly instead of allowing null-reference failures.
+- Invalid Enemy health/speed and interaction-radius configuration is rejected with actionable diagnostics.
+- Interaction requests are accepted only while the requesting physics body overlaps the interactable area.

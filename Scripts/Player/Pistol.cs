@@ -1,5 +1,5 @@
-using Godot;
 using Dev3.World;
+using Godot;
 
 namespace Dev3.Player;
 
@@ -8,28 +8,49 @@ namespace Dev3.Player;
 /// </summary>
 public partial class Pistol : Node2D, IUsable
 {
-    private RayCast2D _shotRay = null!;
-    private MuzzleFlash _muzzleFlash = null!;
+    private RayCast2D? _shotRay;
+    private MuzzleFlash? _muzzleFlash;
 
     /// <inheritdoc/>
     public override void _Ready()
     {
-        _shotRay = GetNode<RayCast2D>("ShotRay");
-        _muzzleFlash = GetNode<MuzzleFlash>("MuzzleFlash");
+        _shotRay = GetNodeOrNull<RayCast2D>("ShotRay");
+        _muzzleFlash = GetNodeOrNull<MuzzleFlash>("MuzzleFlash");
 
-        CollisionObject2D player = GetParent().GetParent<CollisionObject2D>();
-        _shotRay.AddException(player);
+        if (_shotRay is null)
+        {
+            GD.PushError($"{nameof(Pistol)} at '{GetPath()}' requires child 'ShotRay' of type RayCast2D.");
+        }
+
+        if (_muzzleFlash is null)
+        {
+            GD.PushError($"{nameof(Pistol)} at '{GetPath()}' requires child 'MuzzleFlash' of type MuzzleFlash.");
+        }
+    }
+
+    /// <summary>
+    /// Excludes the owning actor from this pistol's hitscan query.
+    /// </summary>
+    /// <param name="shooter">The actor that owns this pistol.</param>
+    public void Initialize(CollisionObject2D shooter)
+    {
+        _shotRay?.AddException(shooter);
     }
 
     /// <inheritdoc/>
     public void Use()
     {
+        if (_shotRay is null || _muzzleFlash is null)
+        {
+            return;
+        }
+
         _shotRay.ForceRaycastUpdate();
         _muzzleFlash.Play();
 
-        if (_shotRay.GetCollider() is Enemy enemy)
+        if (_shotRay.GetCollider() is IDamageReceiver damageReceiver)
         {
-            enemy.TakeDamage(1);
+            damageReceiver.TakeDamage(1);
         }
     }
 }

@@ -1,5 +1,5 @@
-using Godot;
 using Dev3.World;
+using Godot;
 
 namespace Dev3.Player;
 
@@ -8,21 +8,41 @@ namespace Dev3.Player;
 /// </summary>
 public partial class PlayerController : Node
 {
-    private PlayerMovement _movement = null!;
-    private PlayerEquipment _equipment = null!;
-    private Area2D _interactionDetector = null!;
+    private PlayerMovement? _movement;
+    private PlayerEquipment? _equipment;
+    private Area2D? _interactionDetector;
+    private Node2D? _actor;
 
-    /// <inheritdoc/>
-    public override void _Ready()
+    /// <summary>
+    /// Supplies the dependencies selected by the player scene composition.
+    /// </summary>
+    /// <param name="actor">The player actor passed to interaction targets.</param>
+    /// <param name="movement">The player's movement component.</param>
+    /// <param name="equipment">The player's equipment component.</param>
+    /// <param name="interactionDetector">The area used to find nearby interactables.</param>
+    public void Initialize(
+        Node2D actor,
+        PlayerMovement movement,
+        PlayerEquipment equipment,
+        Area2D interactionDetector)
     {
-        _movement = GetNode<PlayerMovement>("../PlayerMovement");
-        _equipment = GetNode<PlayerEquipment>("../PlayerEquipment");
-        _interactionDetector = GetNode<Area2D>("../InteractionDetector");
+        _actor = actor;
+        _movement = movement;
+        _equipment = equipment;
+        _interactionDetector = interactionDetector;
     }
 
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
+        if (_movement is null
+            || _equipment is null
+            || _interactionDetector is null
+            || _actor is null)
+        {
+            return;
+        }
+
         Vector2 direction = Input.GetVector(
             "move_left",
             "move_right",
@@ -51,8 +71,10 @@ public partial class PlayerController : Node
                 continue;
             }
 
-            interactable.Interact(GetParent<Node2D>());
-            return;
+            if (interactable.TryInteract(_actor!))
+            {
+                return;
+            }
         }
     }
 }

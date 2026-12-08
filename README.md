@@ -14,7 +14,8 @@ The current playable slice includes:
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
-- One enemy with 3 HP that chases the player and takes 1 damage per hit.
+- One enemy with 3 HP, chasing the player and taking 1 damage per hit.
+- Interaction requests are checked again by the interactable before they are accepted.
 
 There is no ammo, reload, enemy attack, player health, wave spawning or pathfinding.
 
@@ -40,28 +41,25 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | S / Down | Move down |
 | D / Right | Move right |
 | Mouse | Aim the held pistol and shift the camera view toward the cursor |
-| E | Interact with a nearby object / pick up the pistol |
+| E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
 
 ## Project structure
 
 - Scenes/Main.tscn — composes the arena, player, chasing enemy and pistol pickup.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
-- Scenes/InteractableObject.tscn — reusable interaction area detected by the player's interaction sensor.
+- Scenes/InteractableObject.tscn — reusable proximity area that validates interaction range at acceptance.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
-- Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Player/ — player input, movement, mouse aim, equipment, usable-item contract, pistol behavior and muzzle flash.
+- Scenes/Player.tscn — player body, controller, movement, equipment, aim, pistol, visuals and camera.
+- Scripts/Composition/MainComposition.cs — connects top-level actors.
+- Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
+- Scripts/Player/ — player input, movement, mouse aim, equipment, shooting and muzzle flash.
+- Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
+- Scripts/World/InteractableObject.cs — owns its local collision shape, validates overlap and emits accepted interaction requests.
+- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result through an actor capability contract.
+- Scripts/World/Enemy.cs — follows its injected target, validates configuration, tracks 3 HP and is removed after taking enough hits.
 - Scripts/Visuals/ — reusable configurable placeholder visuals.
-- Scripts/World/InteractableObject.cs — exposes an interaction signal when requested by PlayerController.
-- Scripts/World/PistolPickup.cs — applies the pistol-specific pickup result.
-- Scripts/World/Enemy.cs — follows the player, tracks 3 HP and is removed after taking enough hits.
-- Scripts/Player/PlayerController.cs — reads player input and delegates movement, interaction and item use.
-- Scripts/Player/PlayerEquipment.cs — tracks the currently equipped item and delegates its use.
-- Scripts/Player/IUsable.cs — contract implemented by items that can be used.
-- Scripts/Player/Pistol.cs — owns hitscan firing, muzzle flash and enemy damage.
-- Scripts/Visuals/PistolPlaceholderVisual.cs — draws the pistol placeholder.
-- Scripts/Camera/ — mouse-offset camera behavior.
-- docs/PROJECT-BRIEF.md — current product scope and non-goals.
+- docs/PROJECT-BRIEF.md — current product scope and implementation boundaries.
 - docs/DECISIONS/ — consequential technical decisions.
 
 ## Configure the arena grid
@@ -86,4 +84,4 @@ Build the Godot C# project:
 
     dotnet build Dev3.csproj --configuration Release
 
-CI also runs the configured .NET build/test step. A successful build does not replace opening the project in Godot and testing the actual gameplay behavior.
+CI also runs the configured repository and .NET checks. A successful build does not replace opening the project in Godot and testing the actual gameplay behavior.

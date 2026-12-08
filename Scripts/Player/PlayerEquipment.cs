@@ -7,18 +7,22 @@ namespace Dev3.Player;
 /// </summary>
 public partial class PlayerEquipment : Node
 {
-    private Pistol _pistol = null!;
+    private Pistol? _pistol;
     private IUsable? _currentItem;
-    private Node2D _leftHand = null!;
-    private Node2D _rightHand = null!;
+    private Node2D? _leftHand;
+    private Node2D? _rightHand;
 
-    /// <inheritdoc/>
-    public override void _Ready()
+    /// <summary>
+    /// Supplies the pistol and held visuals owned by the player scene.
+    /// </summary>
+    /// <param name="pistol">The pistol item.</param>
+    /// <param name="leftHand">The left-hand visual.</param>
+    /// <param name="rightHand">The right-hand visual.</param>
+    public void Initialize(Pistol pistol, Node2D leftHand, Node2D rightHand)
     {
-        _pistol = GetNode<Pistol>("../AimPivot/Pistol");
-        _leftHand = GetNode<Node2D>("../AimPivot/LeftHand");
-        _rightHand = GetNode<Node2D>("../AimPivot/RightHand");
-
+        _pistol = pistol;
+        _leftHand = leftHand;
+        _rightHand = rightHand;
         SetHeldVisualsVisible(false);
     }
 
@@ -28,7 +32,7 @@ public partial class PlayerEquipment : Node
     /// <returns>True when the pistol was equipped; otherwise, false.</returns>
     public bool EquipPistol()
     {
-        if (_currentItem is not null)
+        if (_currentItem is not null || _pistol is null)
         {
             return false;
         }
@@ -48,6 +52,11 @@ public partial class PlayerEquipment : Node
 
     private void SetHeldVisualsVisible(bool visible)
     {
+        if (_pistol is null || _leftHand is null || _rightHand is null)
+        {
+            return;
+        }
+
         _pistol.Visible = visible;
         _leftHand.Visible = visible;
         _rightHand.Visible = visible;
