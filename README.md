@@ -15,7 +15,7 @@ The current playable slice includes:
 - A subtle reference grid with stronger major lines every four cells.
 - A fixed-follow camera that keeps the player horizontally centered and below the viewport midpoint.
 - One pistol pickup collected with E.
-- A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
+- A held pistol and two overlapping hand placeholders that appear after collection and face horizontally toward the mouse.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
 - One enemy with 3 HP, chasing the player and taking 1 damage per hit.
 - Interaction requests are checked again by the interactable before they are accepted.
@@ -43,10 +43,10 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | A / Left | Move left |
 | S / Down | Move down |
 | D / Right | Move right |
-| Space (press) | Dash once in the current movement direction |
-| Space (hold) | Continue accelerating after the dash, up to maximum boost speed |
-| Release Space | End boost and restore normal movement speed |
-| Mouse | Aim the held pistol and shift the camera view toward the cursor |
+| Space (press) | Commit to one dash in the movement direction, or facing direction if no movement key is held |
+| Space (hold) | Continue accelerating after the dash |
+| Release Space | Stop boost; an already-started dash still completes |
+| Mouse left/right | Face left or right |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
 
