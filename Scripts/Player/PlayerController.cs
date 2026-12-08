@@ -51,6 +51,16 @@ public partial class PlayerController : Node
 
         _movement.SetDirection(direction);
 
+        if (Input.IsActionJustPressed("boost"))
+        {
+            _movement.StartBoost(direction);
+        }
+
+        if (Input.IsActionJustReleased("boost"))
+        {
+            _movement.EndBoost();
+        }
+
         if (Input.IsActionJustPressed("interact"))
         {
             TryInteract();
