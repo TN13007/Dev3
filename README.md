@@ -10,7 +10,8 @@ The current playable slice includes:
 
 - A circular placeholder player and one red enemy that chases the player.
 - WASD and arrow-key movement, including diagonal movement at the same maximum speed.
-- Collision against the arena boundaries.
+- A Space-triggered directional dash followed by continuous acceleration while Space remains held.
+- Collision against the arena boundaries during movement and boost.
 - A subtle reference grid with stronger major lines every four cells.
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
 - One pistol pickup collected with E.
@@ -42,6 +43,9 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | A / Left | Move left |
 | S / Down | Move down |
 | D / Right | Move right |
+| Space (press) | Dash once in the current movement direction |
+| Space (hold) | Continue accelerating after the dash, up to maximum boost speed |
+| Release Space | End boost and restore normal movement speed |
 | Mouse | Aim the held pistol and shift the camera view toward the cursor |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
