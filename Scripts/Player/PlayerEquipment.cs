@@ -8,22 +8,16 @@ namespace Dev3.Player;
 public partial class PlayerEquipment : Node
 {
     private readonly EquipmentState _equipmentState = new();
-    private Pistol? _pistol;
-    private Node2D? _leftHand;
-    private Node2D? _rightHand;
+    private IEquipmentMount? _mount;
 
     /// <summary>
-    /// Supplies the pistol and held visuals owned by the player scene.
+    /// Supplies the equipment mount owned by the player aim pivot.
     /// </summary>
-    /// <param name="pistol">The pistol item.</param>
-    /// <param name="leftHand">The left-hand visual.</param>
-    /// <param name="rightHand">The right-hand visual.</param>
-    public void Initialize(Pistol pistol, Node2D leftHand, Node2D rightHand)
+    /// <param name="mount">The child component exposing the mounted item and its visuals.</param>
+    public void Initialize(IEquipmentMount mount)
     {
-        _pistol = pistol;
-        _leftHand = leftHand;
-        _rightHand = rightHand;
-        SetHeldVisualsVisible(false);
+        _mount = mount;
+        _mount.SetEquippedVisualsVisible(false);
     }
 
     /// <summary>
@@ -32,12 +26,12 @@ public partial class PlayerEquipment : Node
     /// <returns>True when the pistol was equipped; otherwise, false.</returns>
     public bool EquipPistol()
     {
-        if (_pistol is null || !_equipmentState.TryEquip(_pistol))
+        if (_mount is null || !_equipmentState.TryEquip(_mount.UsableItem))
         {
             return false;
         }
 
-        SetHeldVisualsVisible(true);
+        _mount.SetEquippedVisualsVisible(true);
         return true;
     }
 
@@ -47,17 +41,5 @@ public partial class PlayerEquipment : Node
     public void Use()
     {
         _equipmentState.Use();
-    }
-
-    private void SetHeldVisualsVisible(bool visible)
-    {
-        if (_pistol is null || _leftHand is null || _rightHand is null)
-        {
-            return;
-        }
-
-        _pistol.Visible = visible;
-        _leftHand.Visible = visible;
-        _rightHand.Visible = visible;
     }
 }
