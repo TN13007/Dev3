@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://Scripts/Testing/InteractionBoundarySmoke.cs" id="1_smoke"]
 
-[node name="InteractionBoundarySmoke" type="Node"]
+[node name="InteractionBoundarySmoke" type="Node2D"]
 script = ExtResource("1_smoke")

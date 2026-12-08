@@ -7,7 +7,7 @@ namespace Dev3.Testing;
 /// <summary>
 /// Runs a small headless physics smoke test for the interaction acceptance boundary.
 /// </summary>
-public partial class InteractionBoundarySmoke : Node
+public partial class InteractionBoundarySmoke : Node2D
 {
     private int _interactionCount;
 
@@ -23,7 +23,7 @@ public partial class InteractionBoundarySmoke : Node
         AddChild(interactable);
         interactable.Interacted += OnInteracted;
 
-        StaticBody2D actor = CreateActor();
+        CharacterBody2D actor = CreateActor();
         actor.Position = new Vector2(100.0f, 0.0f);
         AddChild(actor);
 
@@ -36,6 +36,7 @@ public partial class InteractionBoundarySmoke : Node
         await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
 
+        int nearbyBodyCount = interactable.GetOverlappingBodies().Count;
         bool nearbyWasAccepted = interactable.TryInteract(actor);
         Node2D invalidActor = new();
         AddChild(invalidActor);
@@ -60,6 +61,7 @@ public partial class InteractionBoundarySmoke : Node
                 + $"nearby accepted: {nearbyWasAccepted}; "
                 + $"non-physics actor rejected: {nonPhysicsActorWasRejected}; "
                 + $"moved outside rejected: {movedOutsideWasRejected}; "
+                + $"overlapping bodies: {nearbyBodyCount}; "
                 + $"signal count: {_interactionCount}.");
             GetTree().Quit(1);
             return;
@@ -90,13 +92,14 @@ public partial class InteractionBoundarySmoke : Node
         return interactable;
     }
 
-    private StaticBody2D CreateActor()
+    private CharacterBody2D CreateActor()
     {
-        StaticBody2D actor = new()
+        CharacterBody2D actor = new()
         {
             Name = "TestActor",
             CollisionLayer = 1,
-            CollisionMask = 0
+            CollisionMask = 0,
+            MotionMode = CharacterBody2D.MotionModeEnum.Floating
         };
 
         CircleShape2D shape = new();
