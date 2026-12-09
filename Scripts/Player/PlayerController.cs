@@ -36,7 +36,7 @@ public partial class PlayerController : Node
     /// <param name="equipment">The player's equipment component.</param>
     /// <param name="interactionDetector">The area used to find nearby interactables.</param>
     /// <param name="aimPivot">The component that owns the shared aim state.</param>
-    /// <param name="camera">The camera whose orientation defines movement-relative axes.</param>
+    /// <param name="camera">The camera whose orientation defines movement and forward directions.</param>
     public void Initialize(
         Node2D actor,
         PlayerMovement movement,
@@ -108,7 +108,15 @@ public partial class PlayerController : Node
             "move_down");
 
         Vector2 movementDirection = inputDirection.Rotated(_camera.GlobalRotation);
-        _movement.SetDirection(movementDirection);
+        Vector2 cameraForward = Vector2.Up.Rotated(_camera.GlobalRotation);
+
+        _movement.SetDirections(movementDirection, cameraForward);
+        _movement.SetBoostHeld(Input.IsActionPressed("boost"));
+
+        if (Input.IsActionJustPressed("boost"))
+        {
+            _movement.StartDash();
+        }
 
         if (Input.IsActionJustPressed("interact"))
         {
