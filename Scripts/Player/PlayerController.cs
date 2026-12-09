@@ -12,8 +12,8 @@ public partial class PlayerController : Node
     /// Gets or sets how many radians the player turns per horizontal mouse pixel.
     /// </summary>
     [ExportGroup("Mouse Sensitivity")]
-    [Export(PropertyHint.Range, "0.001, 0.02, 0.001")]
-    public float RotationSensitivity { get; set; } = 0.005f;
+    [Export(PropertyHint.Range, "0.000001, 0.001, 0.000001")]
+    public float RotationSensitivity { get; set; } = 0.00001f;
 
     /// <summary>
     /// Gets or sets how many aim-screen pixels are applied per vertical mouse pixel.
