@@ -9,7 +9,9 @@ The repository currently contains a small mechanics-first combat prototype. The 
 The current playable slice includes:
 
 - A circular placeholder player and one red enemy that chases the player.
-- WASD and arrow-key movement relative to the camera orientation, including diagonal movement at the same maximum speed.
+- WASD and arrow-key movement relative to the camera orientation, including normalized diagonal movement.
+- A committed Space dash covering 180 px over 0.12 seconds; the captured direction is camera-relative and cannot be changed or cancelled mid-dash.
+- Holding Space after the dash accelerates into a sustained boost. With no movement input, both dash and boost travel camera-forward; releasing Space ends boost but never cancels the active dash.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
 - A vertical screen-center guide that remains fixed to the viewport.
@@ -44,6 +46,9 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | A / Left | Move left relative to the camera |
 | S / Down | Move backward relative to the camera |
 | D / Right | Move right relative to the camera |
+| Space (press) | Commit one dash in the current movement direction; with no movement input, dash camera-forward |
+| Space (hold) | After the dash, accelerate into sustained boost along current movement input or camera-forward |
+| Release Space | End boost; an active dash still completes |
 | Mouse horizontal movement | Rotate the player and camera (adjust `PlayerController > Mouse Sensitivity > RotationSpeedDegreesPerPixel` in the Inspector) |
 | Mouse vertical movement | Move the virtual crosshair along the vertical screen-center line and adjust pistol aim |
 | E | Interact with a nearby object |
