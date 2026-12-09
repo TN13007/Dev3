@@ -20,7 +20,8 @@ Godot does not provide a one-axis mouse-capture mode. Since the camera inherits 
 - PlayerCamera does not read mouse input. Do not use Camera2D.Offset for this screen-relative composition because that offset is applied in world coordinates and would not remain aligned with screen-up as the camera rotates.
 - PlayerController receives the camera through PlayerComposition and rotates the WASD/arrow-key input vector by Camera2D.GlobalRotation before passing the resulting world-space direction to PlayerMovement.
 - PlayerMovement remains responsible only for applying the supplied world-space direction to the CharacterBody2D.
-- Escape releases capture; right-click recaptures it.
+- MouseCaptureManager, composed at the Main scene level, owns operating-system cursor capture and application-focus recovery. PlayerController only requests capture or release; it does not manage window lifecycle.
+- Escape requests release. Any mouse-button press while released requests recapture; the first left-click is consumed for recapture and does not also trigger the equipped item. On application focus loss, MouseCaptureManager releases the operating-system capture while preserving the requested state. On focus regain, it reapplies capture only if capture was requested before focus loss. An intentional Escape release remains respected.
 - Smooth presentation may be added later without changing the authoritative aim state.
 
 ## Consequences
@@ -32,3 +33,12 @@ Godot does not provide a one-axis mouse-capture mode. Since the camera inherits 
 - The player remains at the lower-center of the viewport, leaving more visible play space ahead of the player. The vertical offset can be tuned on the PlayerCamera node in the Inspector.
 - Movement speed remains normalized, including diagonal input.
 - Headless CI can validate compilation and scene startup, but manual gameplay is still required to judge input feel and verify movement behavior.
+
+
+## Manual Focus Acceptance Checklist
+
+- [ ] Start the game; the cursor is captured and hidden.
+- [ ] Alt+Tab to another application; the manager releases operating-system capture but remembers that capture was requested.
+- [ ] Return to the game; capture is reapplied after focus returns.
+- [ ] Press Escape, Alt+Tab away and return; the cursor remains visible because capture was intentionally released.
+- [ ] Right-click to recapture, Alt+Tab away and return; capture is restored again.

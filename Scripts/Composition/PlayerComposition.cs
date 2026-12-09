@@ -1,5 +1,7 @@
+using Dev3.Camera;
 using Dev3.Player;
 using Dev3.Visuals;
+using Dev3.Window;
 using Godot;
 
 namespace Dev3.Composition;
@@ -10,17 +12,19 @@ namespace Dev3.Composition;
 public partial class PlayerComposition : CharacterBody2D, IPistolPickupReceiver
 {
     private PlayerEquipment? _equipment;
+    private PlayerController? _controller;
 
     /// <inheritdoc/>
     public override void _Ready()
     {
-        PlayerController? controller = GetRequiredChild<PlayerController>("PlayerController");
+        _controller = GetRequiredChild<PlayerController>("PlayerController");
+        PlayerController? controller = _controller;
         PlayerMovement? movement = GetRequiredChild<PlayerMovement>("PlayerMovement");
         _equipment = GetRequiredChild<PlayerEquipment>("PlayerEquipment");
         Area2D? interactionDetector = GetRequiredChild<Area2D>("InteractionDetector");
         PlayerAim? aimPivot = GetRequiredChild<PlayerAim>("AimPivot");
         Crosshair? crosshair = GetRequiredChild<Crosshair>("Crosshair");
-        Camera2D? camera = GetRequiredChild<Camera2D>("PlayerCamera");
+        PlayerCamera? camera = GetRequiredChild<PlayerCamera>("PlayerCamera");
 
         if (controller is null
             || movement is null
@@ -38,6 +42,23 @@ public partial class PlayerComposition : CharacterBody2D, IPistolPickupReceiver
         crosshair.Initialize(aimPivot);
         _equipment.Initialize(aimPivot);
         controller.Initialize(this, movement, _equipment, interactionDetector, aimPivot, camera);
+    }
+
+    /// <summary>
+    /// Supplies the scene-level window input manager to the player controller.
+    /// </summary>
+    /// <param name="mouseCaptureManager">The manager that owns operating-system cursor capture.</param>
+    public void InitializeWindowInput(MouseCaptureManager mouseCaptureManager)
+    {
+        if (_controller is null)
+        {
+            GD.PushError(
+                $"{nameof(PlayerComposition)} at '{GetPath()}' cannot initialize window input "
+                + "because its PlayerController was not composed.");
+            return;
+        }
+
+        _controller.InitializeMouseCaptureManager(mouseCaptureManager);
     }
 
     /// <inheritdoc/>

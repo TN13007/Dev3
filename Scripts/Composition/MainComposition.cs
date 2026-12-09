@@ -1,4 +1,5 @@
 using Dev3.World;
+using Dev3.Window;
 using Godot;
 
 namespace Dev3.Composition;
@@ -13,12 +14,15 @@ public partial class MainComposition : Node2D
     {
         PlayerComposition? player = GetRequiredChild<PlayerComposition>("Player");
         Enemy? enemy = GetRequiredChild<Enemy>("Enemy");
+        MouseCaptureManager? mouseCaptureManager =
+            GetRequiredChild<MouseCaptureManager>("MouseCaptureManager");
 
-        if (player is null || enemy is null)
+        if (player is null || enemy is null || mouseCaptureManager is null)
         {
             return;
         }
 
+        player.InitializeWindowInput(mouseCaptureManager);
         enemy.Initialize(player);
     }
 

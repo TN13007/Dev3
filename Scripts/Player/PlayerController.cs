@@ -1,4 +1,6 @@
+using Dev3.Camera;
 using Dev3.World;
+using Dev3.Window;
 using Godot;
 
 namespace Dev3.Player;
@@ -25,8 +27,10 @@ public partial class PlayerController : Node
     private PlayerEquipment? _equipment;
     private Area2D? _interactionDetector;
     private PlayerAim? _aimPivot;
-    private Camera2D? _camera;
+    private PlayerCamera? _camera;
     private Node2D? _actor;
+    private MouseCaptureManager? _mouseCaptureManager;
+    private bool _suppressUseUntilReleased;
 
     /// <summary>
     /// Supplies the dependencies selected by the player scene composition.
@@ -36,14 +40,14 @@ public partial class PlayerController : Node
     /// <param name="equipment">The player's equipment component.</param>
     /// <param name="interactionDetector">The area used to find nearby interactables.</param>
     /// <param name="aimPivot">The component that owns the shared aim state.</param>
-    /// <param name="camera">The camera whose orientation defines movement and forward directions.</param>
+    /// <param name="camera">The camera that defines the player's view-relative coordinate frame.</param>
     public void Initialize(
         Node2D actor,
         PlayerMovement movement,
         PlayerEquipment equipment,
         Area2D interactionDetector,
         PlayerAim aimPivot,
-        Camera2D camera)
+        PlayerCamera camera)
     {
         _actor = actor;
         _movement = movement;
@@ -51,7 +55,15 @@ public partial class PlayerController : Node
         _interactionDetector = interactionDetector;
         _aimPivot = aimPivot;
         _camera = camera;
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    /// <summary>
+    /// Supplies the window-level manager used to request cursor capture changes.
+    /// </summary>
+    /// <param name="mouseCaptureManager">The manager responsible for cursor capture and focus recovery.</param>
+    public void InitializeMouseCaptureManager(MouseCaptureManager mouseCaptureManager)
+    {
+        _mouseCaptureManager = mouseCaptureManager;
     }
 
     /// <inheritdoc/>
@@ -62,17 +74,18 @@ public partial class PlayerController : Node
             && !keyEvent.Echo
             && keyEvent.Keycode == Key.Escape)
         {
-            Input.MouseMode = Input.MouseModeEnum.Visible;
+            _mouseCaptureManager?.SetCaptureRequested(false);
             GetViewport().SetInputAsHandled();
             return;
         }
 
         if (@event is InputEventMouseButton mouseButton
             && mouseButton.Pressed
-            && mouseButton.ButtonIndex == MouseButton.Right
-            && Input.MouseMode != Input.MouseModeEnum.Captured)
+            && _mouseCaptureManager is not null
+            && !_mouseCaptureManager.IsCaptureRequested)
         {
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+            _mouseCaptureManager.SetCaptureRequested(true);
+            _suppressUseUntilReleased = mouseButton.ButtonIndex == MouseButton.Left;
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -101,38 +114,33 @@ public partial class PlayerController : Node
             return;
         }
 
-        Vector2 inputDirection = Input.GetVector(
+        Vector2 localMovementInput = Input.GetVector(
             "move_left",
             "move_right",
             "move_up",
             "move_down");
 
-        Vector2 movementDirection = inputDirection.Rotated(_camera.GlobalRotation);
-        Vector2 cameraForward = Vector2.Up.Rotated(_camera.GlobalRotation);
+        PlayerMovementInput movementInput = new(
+            _camera.ToWorldDirection(localMovementInput),
+            _camera.ForwardDirection,
+            Input.IsActionJustPressed("boost"),
+            Input.IsActionPressed("boost"));
 
-        _movement.SetDirections(movementDirection, cameraForward);
-        _movement.SetBoostHeld(Input.IsActionPressed("boost"));
-
-        if (Input.IsActionJustPressed("boost"))
-        {
-            _movement.StartDash();
-        }
+        _movement.SetInput(movementInput);
 
         if (Input.IsActionJustPressed("interact"))
         {
             TryInteract();
         }
 
-        if (Input.IsActionJustPressed("use"))
+        if (_suppressUseUntilReleased)
+        {
+            _suppressUseUntilReleased = Input.IsActionPressed("use");
+        }
+        else if (Input.IsActionJustPressed("use"))
         {
             _equipment.Use();
         }
-    }
-
-    /// <inheritdoc/>
-    public override void _ExitTree()
-    {
-        Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
     private void TryInteract()

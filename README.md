@@ -54,7 +54,8 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
 | Escape | Release mouse capture and show the cursor |
-| Right mouse button | Recapture and hide the cursor |
+| Any mouse button after Escape | Recapture and hide the cursor; the first left-click only recaptures and does not fire |
+| Return to the game window | Restore mouse capture if it was active before focus was lost |
 
 ## Project structure
 
@@ -64,10 +65,11 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
 - Scenes/Player.tscn — player body, controller, movement, equipment, aim, crosshair, pistol, visuals and camera.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Camera/PlayerCamera.cs — follows the player with a configurable lower-center screen composition and inherits its rotation.
-- Scripts/Composition/MainComposition.cs — connects top-level actors.
+- Scripts/Camera/PlayerCamera.cs — owns lower-center screen composition and camera-relative direction conversion.
+- Scripts/Composition/MainComposition.cs — connects top-level actors and injects the window-level mouse capture manager.
+- Scripts/Window/MouseCaptureManager.cs — owns operating-system cursor capture, focus-loss release and focus-regain restoration; PlayerController only requests capture changes.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies, including the camera used as the movement reference frame.
-- Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
+- Scripts/Player/ — player input, immutable movement input snapshot, movement phases, equipment, aiming, usable items and muzzle flash.
 - Scripts/Visuals/Crosshair.cs — draws the virtual crosshair from the shared PlayerAim state.
 - Scripts/Visuals/ScreenCenterGuide.cs — draws a viewport-fixed vertical line through the screen center.
 - Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
