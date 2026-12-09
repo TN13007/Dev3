@@ -24,6 +24,7 @@ public partial class PlayerController : Node
     private PlayerEquipment? _equipment;
     private Area2D? _interactionDetector;
     private PlayerAim? _aimPivot;
+    private Camera2D? _camera;
     private Node2D? _actor;
 
     /// <summary>
@@ -34,18 +35,21 @@ public partial class PlayerController : Node
     /// <param name="equipment">The player's equipment component.</param>
     /// <param name="interactionDetector">The area used to find nearby interactables.</param>
     /// <param name="aimPivot">The component that owns the shared aim state.</param>
+    /// <param name="camera">The camera whose orientation defines movement-relative axes.</param>
     public void Initialize(
         Node2D actor,
         PlayerMovement movement,
         PlayerEquipment equipment,
         Area2D interactionDetector,
-        PlayerAim aimPivot)
+        PlayerAim aimPivot,
+        Camera2D camera)
     {
         _actor = actor;
         _movement = movement;
         _equipment = equipment;
         _interactionDetector = interactionDetector;
         _aimPivot = aimPivot;
+        _camera = camera;
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -90,18 +94,20 @@ public partial class PlayerController : Node
         if (_movement is null
             || _equipment is null
             || _interactionDetector is null
-            || _actor is null)
+            || _actor is null
+            || _camera is null)
         {
             return;
         }
 
-        Vector2 direction = Input.GetVector(
+        Vector2 inputDirection = Input.GetVector(
             "move_left",
             "move_right",
             "move_up",
             "move_down");
 
-        _movement.SetDirection(direction);
+        Vector2 movementDirection = inputDirection.Rotated(_camera.GlobalRotation);
+        _movement.SetDirection(movementDirection);
 
         if (Input.IsActionJustPressed("interact"))
         {
