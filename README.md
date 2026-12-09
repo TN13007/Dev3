@@ -13,6 +13,7 @@ The current playable slice includes:
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
 - A vertical screen-center guide that remains fixed to the viewport.
+- Mouse capture at the viewport center, with Escape to release and right-click to recapture.
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
@@ -46,6 +47,8 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | Mouse | Aim the held pistol and shift the camera view toward the cursor |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
+| Escape | Release the captured mouse |
+| Right mouse button | Capture the mouse at the viewport center |
 
 ## Project structure
 
@@ -60,6 +63,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
 - Scripts/Visuals/ScreenCenterGuide.cs — draws a viewport-fixed vertical line through the screen center.
+- Scripts/Visuals/ScreenMouseCapture.cs — captures the mouse at the viewport center and supports releasing/recapturing it.
 - Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
 - Scripts/Validation/GameplayValueValidator.cs — shared finite/non-negative speed and finite/positive radius rules.
 - Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
