@@ -13,10 +13,10 @@ The current playable slice includes:
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
 - A vertical screen-center guide that remains fixed to the viewport.
-- Hidden mouse cursor constrained to the viewport's vertical center line: horizontal movement is corrected back to screen center while vertical movement remains free; Escape releases the constraint and right-click reapplies it.
-- A camera that follows the player without positional lag and smoothly offsets toward the mouse.
+- Captured, hidden mouse input with no cursor warping: horizontal relative movement rotates the player, while vertical relative movement moves a virtual crosshair along the screen-center guide.
+- A camera that follows the player at a fixed offset and does not inherit player rotation.
 - One pistol pickup collected with E.
-- A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
+- A held pistol and two overlapping hand placeholders that aim toward the virtual crosshair after collection.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
 - One enemy with 3 HP, chasing the player and taking 1 damage per shot.
 - Interaction requests are checked again by the interactable before they are accepted.
@@ -44,11 +44,12 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | A / Left | Move left |
 | S / Down | Move down |
 | D / Right | Move right |
-| Mouse | Move vertically to aim the held pistol and shift the camera view; horizontal cursor movement is constrained to the screen center |
+| Mouse horizontal movement | Rotate the player |
+| Mouse vertical movement | Move the virtual crosshair along the vertical screen-center line and adjust pistol aim |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
-| Escape | Release the mouse constraint and show the cursor |
-| Right mouse button | Hide the cursor and constrain it to the screen's vertical center line |
+| Escape | Release mouse capture and show the cursor |
+| Right mouse button | Recapture and hide the cursor |
 
 ## Project structure
 
@@ -56,14 +57,14 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
 - Scenes/InteractableObject.tscn — reusable proximity area that validates interaction range at acceptance.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
-- Scenes/Player.tscn — player body, controller, movement, equipment, aim, pistol, visuals and camera.
+- Scenes/Player.tscn — player body, controller, movement, equipment, aim, crosshair, pistol, visuals and camera.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Camera/MouseOffsetCamera.cs — follows the player and offsets the camera toward the mouse.
+- Scripts/Camera/PlayerCamera.cs — follows the player at a fixed offset without inheriting player rotation.
 - Scripts/Composition/MainComposition.cs — connects top-level actors.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
+- Scripts/Visuals/Crosshair.cs — draws the virtual crosshair from the shared PlayerAim state.
 - Scripts/Visuals/ScreenCenterGuide.cs — draws a viewport-fixed vertical line through the screen center.
-- Scripts/Visuals/ScreenMouseCapture.cs — hides the cursor, constrains horizontal movement to the viewport center and supports releasing/reapplying the constraint.
 - Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
 - Scripts/Validation/GameplayValueValidator.cs — shared finite/non-negative speed and finite/positive radius rules.
 - Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
