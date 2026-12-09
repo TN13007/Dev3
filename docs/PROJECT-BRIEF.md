@@ -12,6 +12,7 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 
 - Move around a bounded arena with WASD or arrow keys relative to the camera orientation.
 - Rotate the player and camera with horizontal relative mouse movement.
+- Keep the player at the lower-center of the viewport while the camera follows and rotates with the player.
 - Move a virtual crosshair along the screen's vertical center line with vertical relative mouse movement.
 - Aim the equipped pistol toward the virtual crosshair.
 - Pick up one pistol by pressing E nearby.
@@ -38,14 +39,13 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 - PlayerComposition connects the player's controller, movement, equipment, interaction detector, aim component and camera through direct-child dependencies.
 - PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths. Captured mouse relative X rotates the player using the exported RotationSensitivity setting (default 0.005 radians per mouse pixel); relative Y updates the aim component's virtual vertical cursor. Movement input is rotated by the injected camera's global rotation before being sent to PlayerMovement.
 - PlayerAim owns its direct equipment children and the authoritative AimDistance/AimPoint state. The pistol and crosshair consume this same aim point; neither reads absolute mouse position.
-- PlayerCamera follows the player and inherits its rotation. It does not read mouse input or alter its offset.
+- PlayerCamera follows the player and inherits its rotation. Its local Y position is the configurable negative PlayerScreenVerticalOffset (default 180 px), placing the player below the viewport center. Because the camera is a child of the rotating player, this offset rotates with the player and keeps the player at the lower-center of the viewport. The camera does not read mouse input.
 - PlayerMovement receives the body it controls; it does not assume its parent is the player body. It applies the world-space direction supplied by PlayerController.
 - PlayerEquipment receives its equipment mount; EquipmentState owns the one-item equipment rule independently of Godot.
 - Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
 - InteractableObject owns its local collision shape and validates that the requesting physics body is still overlapping before emitting Interacted.
 - Enemy owns movement and delegates health/damage rules to HealthState; invalid health or movement configuration is rejected and the invalid enemy is removed.
-- HealthState requires positive maximum health, ignores non-positive damage and damage after defeat, and clamps overkill at zero.
 - Audited movement speeds must be finite and non-negative. InteractionRadius must be finite and greater than zero.
 - Scene composition is the intentional place that knows the authored scene hierarchy. Gameplay components should not discover unrelated collaborators through parent or sibling paths.
 
@@ -80,11 +80,11 @@ The detailed design status and unresolved questions are tracked in the [GDD](GDD
 
 ## Acceptance Criteria
 
-- Player movement is relative to camera orientation: after a 90-degree clockwise camera/player turn, forward input moves right in world space, left input moves up, backward input moves left, and right input moves down.
+- Player movement is relative to camera orientation: after a 90-degree clockwise camera/player turn, forward input moves right in world space, left input moves up, backward input moves left, and right input moves down in world space.
+- Player remains horizontally centered and appears below the viewport center by the configured PlayerScreenVerticalOffset; the offset rotates with the camera/player so the player remains at lower-center after turning.
 - Player movement, collision, camera, aiming and pickup continue to work.
 - Horizontal relative mouse movement rotates the player and camera without warping the hardware cursor.
 - Vertical relative mouse movement moves the crosshair only along the screen-center line.
-- The camera remains centered on the player and inherits player rotation.
 - The crosshair, aim pivot and pistol use the same virtual aim point.
 - The enemy moves toward the player and cannot pass through arena walls.
 - PlayerController handles all player input; interaction objects do not poll keyboard input.
