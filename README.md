@@ -9,12 +9,12 @@ The repository currently contains a small mechanics-first combat prototype. The 
 The current playable slice includes:
 
 - A circular placeholder player and one red enemy that chases the player.
-- WASD and arrow-key movement, including diagonal movement at the same maximum speed.
+- WASD and arrow-key movement relative to the camera orientation, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
 - A vertical screen-center guide that remains fixed to the viewport.
 - Captured, hidden mouse input with no cursor warping: horizontal relative movement rotates the player, while vertical relative movement moves a virtual crosshair along the screen-center guide.
-- A camera that follows the player at a fixed offset and does not inherit player rotation.
+- A camera that follows the player and inherits its rotation.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that aim toward the virtual crosshair after collection.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
@@ -40,11 +40,11 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 
 | Input | Action |
 |---|---|
-| W / Up | Move up |
-| A / Left | Move left |
-| S / Down | Move down |
-| D / Right | Move right |
-| Mouse horizontal movement | Rotate the player |
+| W / Up | Move forward relative to the camera |
+| A / Left | Move left relative to the camera |
+| S / Down | Move backward relative to the camera |
+| D / Right | Move right relative to the camera |
+| Mouse horizontal movement | Rotate the player and camera |
 | Mouse vertical movement | Move the virtual crosshair along the vertical screen-center line and adjust pistol aim |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
@@ -59,9 +59,9 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
 - Scenes/Player.tscn — player body, controller, movement, equipment, aim, crosshair, pistol, visuals and camera.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Camera/PlayerCamera.cs — follows the player at a fixed offset without inheriting player rotation.
+- Scripts/Camera/PlayerCamera.cs — follows the player and inherits its rotation.
 - Scripts/Composition/MainComposition.cs — connects top-level actors.
-- Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
+- Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies, including the camera used as the movement reference frame.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
 - Scripts/Visuals/Crosshair.cs — draws the virtual crosshair from the shared PlayerAim state.
 - Scripts/Visuals/ScreenCenterGuide.cs — draws a viewport-fixed vertical line through the screen center.
