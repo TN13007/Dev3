@@ -24,7 +24,7 @@ script = ExtResource("0_composition")
 
 [node name="PlayerCamera" type="Camera2D" parent="."]
 position_smoothing_enabled = false
-ignore_rotation = true
+ignore_rotation = false
 script = ExtResource("4_camera")
 
 [node name="AimPivot" type="Node2D" parent="."]
