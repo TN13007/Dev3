@@ -20,13 +20,15 @@ public partial class PlayerComposition : CharacterBody2D, IPistolPickupReceiver
         Area2D? interactionDetector = GetRequiredChild<Area2D>("InteractionDetector");
         PlayerAim? aimPivot = GetRequiredChild<PlayerAim>("AimPivot");
         Crosshair? crosshair = GetRequiredChild<Crosshair>("Crosshair");
+        Camera2D? camera = GetRequiredChild<Camera2D>("PlayerCamera");
 
         if (controller is null
             || movement is null
             || _equipment is null
             || interactionDetector is null
             || aimPivot is null
-            || crosshair is null)
+            || crosshair is null
+            || camera is null)
         {
             return;
         }
@@ -35,7 +37,7 @@ public partial class PlayerComposition : CharacterBody2D, IPistolPickupReceiver
         aimPivot.Initialize(this);
         crosshair.Initialize(aimPivot);
         _equipment.Initialize(aimPivot);
-        controller.Initialize(this, movement, _equipment, interactionDetector, aimPivot);
+        controller.Initialize(this, movement, _equipment, interactionDetector, aimPivot, camera);
     }
 
     /// <inheritdoc/>
