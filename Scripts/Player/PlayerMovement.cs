@@ -4,10 +4,17 @@ using Godot;
 namespace Dev3.Player;
 
 /// <summary>
-/// Applies camera-relative normal movement, a committed dash and sustained boost to an explicitly supplied body.
+/// Owns movement phases and applies world-space movement intent to an explicitly supplied body.
 /// </summary>
 public partial class PlayerMovement : Node
 {
+    private enum MovementPhase
+    {
+        Normal,
+        Dashing,
+        Boosting
+    }
+
     /// <summary>
     /// Gets or sets the player's normal movement speed in pixels per second.
     /// </summary>
@@ -43,13 +50,13 @@ public partial class PlayerMovement : Node
     public float MaxBoostSpeed { get; set; } = 1300.0f;
 
     private CharacterBody2D? _body;
-    private Vector2 _movementDirection;
+    private PlayerMovementInput _input;
+    private MovementPhase _phase = MovementPhase.Normal;
     private Vector2 _cameraForward = Vector2.Up;
     private Vector2 _dashDirection;
     private float _dashTimeRemaining;
     private float _boostSpeed;
-    private bool _isDashing;
-    private bool _isBoostHeld;
+    private bool _dashRequested;
 
     /// <summary>
     /// Supplies the body controlled by this movement component.
@@ -72,46 +79,19 @@ public partial class PlayerMovement : Node
     }
 
     /// <summary>
-    /// Updates the desired world-space movement direction and the camera's world-space forward direction.
-    /// A zero movement direction means no WASD or arrow-key input is held.
+    /// Supplies the latest movement input snapshot. Dash presses are latched until consumed by physics.
     /// </summary>
-    /// <param name="movementDirection">The normalized movement direction in world space.</param>
-    /// <param name="cameraForward">The camera's forward direction in world space.</param>
-    public void SetDirections(Vector2 movementDirection, Vector2 cameraForward)
+    /// <param name="input">The world-space movement intent and current action states.</param>
+    public void SetInput(PlayerMovementInput input)
     {
-        _movementDirection = movementDirection.LimitLength(1.0f);
+        _input = input;
 
-        Vector2 normalizedForward = cameraForward.LimitLength(1.0f);
-        if (!normalizedForward.IsZeroApprox())
+        if (!input.CameraForward.IsZeroApprox())
         {
-            _cameraForward = normalizedForward;
-        }
-    }
-
-    /// <summary>
-    /// Starts one dash in the current movement direction, or camera-forward when there is no movement input.
-    /// The direction is captured at activation and the dash completes even if Space is released early.
-    /// </summary>
-    public void StartDash()
-    {
-        if (_isDashing || _body is null)
-        {
-            return;
+            _cameraForward = input.CameraForward.LimitLength(1.0f);
         }
 
-        _dashDirection = GetRequestedDirection();
-        _isDashing = true;
-        _dashTimeRemaining = DashDuration;
-        _boostSpeed = Speed;
-    }
-
-    /// <summary>
-    /// Sets whether Space is currently held. Releasing it never cancels an active dash.
-    /// </summary>
-    /// <param name="isHeld">True while Space is held; otherwise false.</param>
-    public void SetBoostHeld(bool isHeld)
-    {
-        _isBoostHeld = isHeld;
+        _dashRequested |= input.DashPressed;
     }
 
     /// <inheritdoc/>
@@ -122,47 +102,94 @@ public partial class PlayerMovement : Node
             return;
         }
 
-        float deltaSeconds = (float)delta;
-
-        if (_isDashing)
+        if (_dashRequested)
         {
-            float dashSpeed = DashDistance / DashDuration;
-            _body.Velocity = _dashDirection * dashSpeed;
-            _body.MoveAndSlide();
+            _dashRequested = false;
 
-            _dashTimeRemaining -= deltaSeconds;
-            if (_dashTimeRemaining <= 0.0f)
+            if (_phase != MovementPhase.Dashing)
             {
-                _dashTimeRemaining = 0.0f;
-                _isDashing = false;
-                _boostSpeed = Speed;
+                BeginDash();
             }
+        }
 
+        if (_phase == MovementPhase.Dashing)
+        {
+            UpdateDash((float)delta);
             return;
         }
 
-        if (_isBoostHeld)
+        if (_input.BoostHeld)
         {
-            _boostSpeed = Mathf.MoveToward(
-                _boostSpeed,
-                MaxBoostSpeed,
-                BoostAcceleration * deltaSeconds);
-            _body.Velocity = GetRequestedDirection() * _boostSpeed;
-        }
-        else
-        {
-            _boostSpeed = Speed;
-            _body.Velocity = _movementDirection * Speed;
+            UpdateBoost((float)delta);
+            return;
         }
 
+        UpdateNormalMovement();
+    }
+
+    private void BeginDash()
+    {
+        _dashDirection = GetRequestedDirection();
+        _dashTimeRemaining = DashDuration;
+        _boostSpeed = Speed;
+        _phase = MovementPhase.Dashing;
+    }
+
+    private void UpdateDash(float deltaSeconds)
+    {
+        if (_body is null)
+        {
+            return;
+        }
+
+        float dashSpeed = DashDistance / DashDuration;
+        ApplyVelocity(_dashDirection * dashSpeed);
+
+        _dashTimeRemaining -= deltaSeconds;
+        if (_dashTimeRemaining > 0.0f)
+        {
+            return;
+        }
+
+        _dashTimeRemaining = 0.0f;
+        _phase = _input.BoostHeld ? MovementPhase.Boosting : MovementPhase.Normal;
+        _boostSpeed = Speed;
+    }
+
+    private void UpdateBoost(float deltaSeconds)
+    {
+        _phase = MovementPhase.Boosting;
+        _boostSpeed = Mathf.MoveToward(
+            _boostSpeed,
+            MaxBoostSpeed,
+            BoostAcceleration * deltaSeconds);
+
+        ApplyVelocity(GetRequestedDirection() * _boostSpeed);
+    }
+
+    private void UpdateNormalMovement()
+    {
+        _phase = MovementPhase.Normal;
+        _boostSpeed = Speed;
+        ApplyVelocity(_input.MovementDirection * Speed);
+    }
+
+    private void ApplyVelocity(Vector2 velocity)
+    {
+        if (_body is null)
+        {
+            return;
+        }
+
+        _body.Velocity = velocity;
         _body.MoveAndSlide();
     }
 
     private Vector2 GetRequestedDirection()
     {
-        return _movementDirection.IsZeroApprox()
+        return _input.MovementDirection.IsZeroApprox()
             ? _cameraForward
-            : _movementDirection;
+            : _input.MovementDirection;
     }
 
     private bool HasValidConfiguration()

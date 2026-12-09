@@ -36,16 +36,30 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
 | Escape | Release mouse capture and show the cursor |
-| Right mouse button | Recapture and hide the cursor |
+| Any mouse button after Escape | Recapture and hide the cursor; the first left-click only recaptures and does not fire |
+| Return to the game window | Restore mouse capture if it was active before focus was lost |
+
+## Player Composition Lifecycle
+
+| Phase | Status | Responsibility |
+|---|---|---|
+| Discover | Implemented | Find the required direct-child components. |
+| Validate | Implemented | Report missing or incorrectly typed dependencies before initialization. |
+| Compose | Implemented | Connect the selected components through explicit references. |
+| Initialize | Implemented | Initialize components in their required dependency order. |
+| Cleanup | Not separately implemented | Godot owns the lifetime of child Nodes. Add explicit cleanup only if PlayerComposition later owns external subscriptions, registrations or resources that Godot will not release automatically. |
 
 ## Implementation Boundaries
 
-- MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree.
+- MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree. It also injects the scene-level MouseCaptureManager into PlayerComposition.
+- MouseCaptureManager owns operating-system cursor capture and application-focus recovery. PlayerController requests capture/release but does not manage window focus or cursor lifecycle.
 - PlayerComposition connects the player's controller, movement, equipment, interaction detector, aim component and camera through direct-child dependencies.
-- PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths. Captured mouse relative X rotates the player using the exported RotationSpeedDegreesPerPixel setting (default 0.05 degrees per mouse pixel, adjustable from 0.001 to 1.0); relative Y updates the aim component's virtual vertical cursor. Movement input is rotated by the injected camera's global rotation before being sent to PlayerMovement. The camera's local up direction is the forward fallback for dash and boost.
-- PlayerAim owns its direct equipment children and the authoritative AimDistance/AimPoint state. The pistol and crosshair consume this same aim point; neither reads absolute mouse position.
-- PlayerCamera follows the player and inherits its rotation. Its local Y position is the configurable negative PlayerScreenVerticalOffset (default 180 px), placing the player below the viewport center. Because the camera is a child of the rotating player, this offset rotates with the player and keeps the player at the lower-center of the viewport. The camera does not read mouse input.
-- PlayerMovement receives the body it controls; it does not assume its parent is the player body. It owns normal movement, a committed dash with a captured world-space direction and sustained boost acceleration. Dash distance and duration are configured separately; boost starts again from normal movement speed after the dash.
+- PlayerController reads raw input and forwards commands. It does not discover sibling nodes through the Scene Tree.
+- PlayerCamera owns camera presentation and the camera-relative coordinate frame. Its ToWorldDirection method converts camera-local input into world space; ForwardDirection provides the canonical forward vector. PlayerController does not reproduce camera rotation math.
+- PlayerMovement receives an immutable PlayerMovementInput snapshot containing normalized world-space movement direction, camera-forward, dash-pressed edge and boost-held state. It does not read Input or depend on Camera2D.
+- PlayerMovement owns the Normal, Dashing and Boosting phases. A dash press is latched until consumed by the physics loop; the dash captures its world-space direction and completes independently of the held state. Boost is a separate phase entered only after the dash when the action remains held.
+- PlayerMovement is the only component that writes CharacterBody2D.Velocity and calls MoveAndSlide. The current normal movement remains direct velocity control; acceleration/inertia has deliberately not been added by this architecture refactor.
+- PlayerAim owns its direct equipment children and the authoritative AimDistance/AimPoint state. The pistol and crosshair consume this same aim point; neither reads absolute mouse coordinates.
 - PlayerEquipment receives its equipment mount; EquipmentState owns the one-item equipment rule independently of Godot.
 - Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
@@ -95,6 +109,7 @@ The detailed design status and unresolved questions are tracked in the [GDD](GDD
 - Releasing Space ends sustained boost but never cancels an active dash.
 - Turning the camera changes the world-space mapping of WASD and the camera-forward fallback without changing the meaning of forward, backward or strafing.
 - Horizontal relative mouse movement rotates the player and camera without warping the hardware cursor.
+- When application focus is lost, MouseCaptureManager releases operating-system capture but preserves the requested capture state; on focus regain, it restores capture only when the player had not intentionally released it with Escape.
 - Vertical relative mouse movement moves the crosshair only along the screen-center line.
 - The crosshair, aim pivot and pistol use the same virtual aim point.
 - The enemy moves toward the player and cannot pass through arena walls.
