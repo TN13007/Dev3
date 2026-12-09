@@ -11,7 +11,9 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 ## Current Playable Slice
 
 - Move around a bounded arena with WASD or arrow keys.
-- Aim toward the mouse cursor.
+- Rotate the player with horizontal relative mouse movement.
+- Move a virtual crosshair along the screen's vertical center line with vertical relative mouse movement.
+- Aim the equipped pistol toward the virtual crosshair.
 - Pick up one pistol by pressing E nearby.
 - Use the currently equipped item with the left mouse button.
 - The pistol performs one hitscan shot per use through its own RayCast2D and displays a brief muzzle flash.
@@ -23,18 +25,22 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 | Input | Action |
 |---|---|
 | W / A / S / D or arrow keys | Move |
-| Mouse | Aim and shift the camera view |
+| Mouse horizontal movement | Rotate the player |
+| Mouse vertical movement | Move the virtual crosshair along the vertical screen-center line and adjust pistol aim |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
+| Escape | Release mouse capture and show the cursor |
+| Right mouse button | Recapture and hide the cursor |
 
 ## Implementation Boundaries
 
 - MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree.
 - PlayerComposition connects the player's controller, movement, equipment, interaction detector and aim component through direct-child dependencies.
-- PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths.
+- PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths. Captured mouse relative X rotates the player; relative Y updates the aim component's virtual vertical cursor.
+- PlayerAim owns its direct equipment children and the authoritative AimDistance/AimPoint state. The pistol and crosshair consume this same aim point; neither reads absolute mouse position.
+- PlayerCamera follows the player at a fixed offset and ignores player rotation. It does not read mouse input or alter its offset.
 - PlayerMovement receives the body it controls; it does not assume its parent is the player body.
 - PlayerEquipment receives its equipment mount; EquipmentState owns the one-item equipment rule independently of Godot.
-- PlayerAim owns and resolves its direct children, including the pistol and hand visuals.
 - Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
 - InteractableObject owns its local collision shape and validates that the requesting physics body is still overlapping before emitting Interacted.
@@ -75,6 +81,10 @@ The detailed design status and unresolved questions are tracked in the [GDD](GDD
 ## Acceptance Criteria
 
 - Player movement, collision, camera, aiming and pickup continue to work.
+- Horizontal relative mouse movement rotates the player without warping the hardware cursor.
+- Vertical relative mouse movement moves the crosshair only along the screen-center line.
+- The camera remains centered on the player at a fixed offset and does not inherit player rotation.
+- The crosshair, aim pivot and pistol use the same virtual aim point.
 - The enemy moves toward the player and cannot pass through arena walls.
 - PlayerController handles all player input; interaction objects do not poll keyboard input.
 - Before pickup, using an item does nothing.
