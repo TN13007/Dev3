@@ -11,6 +11,8 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 ## Current Playable Slice
 
 - Move around a bounded arena with WASD or arrow keys relative to the camera orientation.
+- Press Space to commit one 180 px dash over 0.12 seconds. The dash direction is captured at activation and cannot be steered or cancelled mid-dash.
+- Keep holding Space after the dash to accelerate into sustained boost. If no movement key is held, dash and boost use camera-forward; releasing Space ends boost but does not interrupt the dash.
 - Rotate the player and camera with horizontal relative mouse movement.
 - Keep the player at the lower-center of the viewport while the camera follows and rotates with the player.
 - Move a virtual crosshair along the screen's vertical center line with vertical relative mouse movement.
@@ -26,6 +28,9 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 | Input | Action |
 |---|---|
 | W / A / S / D or arrow keys | Move relative to the camera |
+| Space (press) | Commit one dash in the current movement direction, or camera-forward if there is no movement input |
+| Space (hold) | After the dash, accelerate into sustained boost along current movement input or camera-forward |
+| Release Space | End boost; an active dash still completes |
 | Mouse horizontal movement | Rotate the player and camera |
 | Mouse vertical movement | Move the virtual crosshair along the vertical screen-center line and adjust pistol aim |
 | E | Interact with a nearby object |
@@ -37,10 +42,10 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 
 - MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree.
 - PlayerComposition connects the player's controller, movement, equipment, interaction detector, aim component and camera through direct-child dependencies.
-- PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths. Captured mouse relative X rotates the player using the exported RotationSpeedDegreesPerPixel setting (default 0.05 degrees per mouse pixel, adjustable from 0.001 to 1.0); relative Y updates the aim component's virtual vertical cursor. Movement input is rotated by the injected camera's global rotation before being sent to PlayerMovement.
+- PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths. Captured mouse relative X rotates the player using the exported RotationSpeedDegreesPerPixel setting (default 0.05 degrees per mouse pixel, adjustable from 0.001 to 1.0); relative Y updates the aim component's virtual vertical cursor. Movement input is rotated by the injected camera's global rotation before being sent to PlayerMovement. The camera's local up direction is the forward fallback for dash and boost.
 - PlayerAim owns its direct equipment children and the authoritative AimDistance/AimPoint state. The pistol and crosshair consume this same aim point; neither reads absolute mouse position.
 - PlayerCamera follows the player and inherits its rotation. Its local Y position is the configurable negative PlayerScreenVerticalOffset (default 180 px), placing the player below the viewport center. Because the camera is a child of the rotating player, this offset rotates with the player and keeps the player at the lower-center of the viewport. The camera does not read mouse input.
-- PlayerMovement receives the body it controls; it does not assume its parent is the player body. It applies the world-space direction supplied by PlayerController.
+- PlayerMovement receives the body it controls; it does not assume its parent is the player body. It owns normal movement, a committed dash with a captured world-space direction and sustained boost acceleration. Dash distance and duration are configured separately; boost starts again from normal movement speed after the dash.
 - PlayerEquipment receives its equipment mount; EquipmentState owns the one-item equipment rule independently of Godot.
 - Pistol keeps lookups limited to its own RayCast2D and MuzzleFlash children, receives its shooter explicitly and applies damage through IDamageReceiver.
 - PistolPickup uses the IPistolPickupReceiver capability exposed by the interacting actor; it does not search that actor's children.
@@ -82,7 +87,13 @@ The detailed design status and unresolved questions are tracked in the [GDD](GDD
 
 - Player movement is relative to camera orientation: after a 90-degree clockwise camera/player turn, forward input moves right in world space, left input moves up, backward input moves left, and right input moves down in world space.
 - Player remains horizontally centered and appears below the viewport center by the configured PlayerScreenVerticalOffset; the offset rotates with the camera/player so the player remains at lower-center after turning.
-- Player movement, collision, camera, aiming and pickup continue to work.
+- Player movement, dash/boost, collision, camera, aiming and pickup continue to work.
+- A quick Space tap produces the complete dash even when Space is released before the dash duration ends.
+- One Space press produces at most one dash; holding Space does not retrigger it.
+- Dash direction uses the current camera-relative movement vector, or camera-forward when there is no movement input, and remains fixed until the dash completes.
+- Holding Space after the dash accelerates from normal movement speed toward MaxBoostSpeed along current movement input or camera-forward.
+- Releasing Space ends sustained boost but never cancels an active dash.
+- Turning the camera changes the world-space mapping of WASD and the camera-forward fallback without changing the meaning of forward, backward or strafing.
 - Horizontal relative mouse movement rotates the player and camera without warping the hardware cursor.
 - Vertical relative mouse movement moves the crosshair only along the screen-center line.
 - The crosshair, aim pivot and pistol use the same virtual aim point.
