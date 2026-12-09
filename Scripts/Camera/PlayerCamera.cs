@@ -3,7 +3,7 @@ using Godot;
 namespace Dev3.Camera;
 
 /// <summary>
-/// Follows the player at a fixed offset without inheriting its rotation or reading mouse input.
+/// Follows the player and inherits its rotation without reading mouse input.
 /// </summary>
 public partial class PlayerCamera : Camera2D
 {
@@ -12,7 +12,7 @@ public partial class PlayerCamera : Camera2D
     {
         Position = Vector2.Zero;
         Offset = Vector2.Zero;
-        IgnoreRotation = true;
+        IgnoreRotation = false;
         PositionSmoothingEnabled = false;
         MakeCurrent();
     }
