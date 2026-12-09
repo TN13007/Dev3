@@ -13,7 +13,7 @@ Godot does not provide a one-axis mouse-capture mode. Since the camera inherits 
 
 - Capture and hide the hardware cursor with Godot's captured mouse mode. Do not warp the cursor.
 - Consume InputEventMouseMotion.Relative as the only mouse-motion input.
-- Route relative X to player rotation using the exported `RotationSensitivity` setting (default 0.00001 radians per mouse pixel; adjustable on the PlayerController node in the Inspector), and relative Y to the vertical virtual cursor coordinate (AimDistance).
+- Route relative X to player rotation using the exported `RotationSensitivity` setting (default 0.001 radians per mouse pixel, adjustable from 0.000001 to 0.02; adjustable on the PlayerController node in the Inspector), and relative Y to the vertical virtual cursor coordinate (AimDistance).
 - PlayerAim owns AimDistance and its derived world-space AimPoint.
 - The crosshair and weapon aim consume the same AimPoint; they do not poll absolute mouse coordinates or maintain separate cursor state.
 - PlayerCamera is a child of the player, follows its transform and inherits its rotation. Its local position is `(0, -PlayerScreenVerticalOffset)`, with an exported default of 180 px. This moves the camera target upward in the player's local screen frame, so the player appears 180 px below the viewport center. The offset rotates with the player, preserving the lower-center composition after turns.
