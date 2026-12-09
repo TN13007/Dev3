@@ -31,3 +31,13 @@ The earlier dash prototype also made the initial burst and sustained boost feel 
 - The dash cannot curve when the camera or movement input changes mid-dash. Sustained boost can steer with current movement input or camera-forward.
 - Dash/boost tuning remains limited to a few exported values; cooldowns, stamina, invulnerability, animation, VFX and sound are outside this prototype slice.
 - CI can validate code and scene startup, but input feel and the visible dash distance still require manual gameplay testing.
+
+
+## Manual Acceptance Checklist
+
+- [ ] Tap Space briefly with no movement input; the player completes one full dash in camera-forward.
+- [ ] Tap Space briefly while moving; the dash follows the captured movement direction and completes after Space is released.
+- [ ] Hold Space; one dash occurs, then sustained boost accelerates without retriggering another dash.
+- [ ] Turn the camera during a dash; the active dash direction remains unchanged.
+- [ ] Turn the camera during sustained boost; the next movement input follows the new camera-relative direction.
+- [ ] Dash and boost collide with arena walls through MoveAndSlide.
