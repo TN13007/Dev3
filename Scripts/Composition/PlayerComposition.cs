@@ -1,4 +1,5 @@
 using Dev3.Player;
+using Dev3.Visuals;
 using Godot;
 
 namespace Dev3.Composition;
@@ -18,20 +19,25 @@ public partial class PlayerComposition : CharacterBody2D, IPistolPickupReceiver
         _equipment = GetRequiredChild<PlayerEquipment>("PlayerEquipment");
         Area2D? interactionDetector = GetRequiredChild<Area2D>("InteractionDetector");
         PlayerAim? aimPivot = GetRequiredChild<PlayerAim>("AimPivot");
+        Crosshair? crosshair = GetRequiredChild<Crosshair>("Crosshair");
+        Camera2D? camera = GetRequiredChild<Camera2D>("PlayerCamera");
 
         if (controller is null
             || movement is null
             || _equipment is null
             || interactionDetector is null
-            || aimPivot is null)
+            || aimPivot is null
+            || crosshair is null
+            || camera is null)
         {
             return;
         }
 
         movement.Initialize(this);
         aimPivot.Initialize(this);
+        crosshair.Initialize(aimPivot);
         _equipment.Initialize(aimPivot);
-        controller.Initialize(this, movement, _equipment, interactionDetector);
+        controller.Initialize(this, movement, _equipment, interactionDetector, aimPivot, camera);
     }
 
     /// <inheritdoc/>

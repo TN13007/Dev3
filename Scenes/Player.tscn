@@ -1,15 +1,16 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Composition/PlayerComposition.cs" id="0_composition"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerController.cs" id="1_controller"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.cs" id="2_movement"]
 [ext_resource type="Script" path="res://Scripts/Visuals/CirclePlaceholderVisual.cs" id="3_visual"]
-[ext_resource type="Script" path="res://Scripts/Camera/MouseOffsetCamera.cs" id="4_camera"]
+[ext_resource type="Script" path="res://Scripts/Camera/PlayerCamera.cs" id="4_camera"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerAim.cs" id="5_aim"]
 [ext_resource type="Script" path="res://Scripts/Player/PlayerEquipment.cs" id="6_equipment"]
 [ext_resource type="Script" path="res://Scripts/Visuals/PistolPlaceholderVisual.cs" id="7_pistol_visual"]
 [ext_resource type="Script" path="res://Scripts/Player/MuzzleFlash.cs" id="9_muzzle_flash"]
 [ext_resource type="Script" path="res://Scripts/Player/Pistol.cs" id="10_pistol"]
+[ext_resource type="Script" path="res://Scripts/Visuals/Crosshair.cs" id="11_crosshair"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 16.0
@@ -21,8 +22,9 @@ radius = 16.0
 motion_mode = 1
 script = ExtResource("0_composition")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="PlayerCamera" type="Camera2D" parent="."]
 position_smoothing_enabled = false
+ignore_rotation = false
 script = ExtResource("4_camera")
 
 [node name="AimPivot" type="Node2D" parent="."]
@@ -63,6 +65,9 @@ script = ExtResource("3_visual")
 Radius = 5.0
 FillColor = Color(0.20, 0.72, 0.92, 1)
 OutlineColor = Color(0.78, 0.94, 1, 1)
+
+[node name="Crosshair" type="Node2D" parent="."]
+script = ExtResource("11_crosshair")
 
 [node name="PlayerEquipment" type="Node" parent="."]
 script = ExtResource("6_equipment")

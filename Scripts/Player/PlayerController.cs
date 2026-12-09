@@ -4,13 +4,28 @@ using Godot;
 namespace Dev3.Player;
 
 /// <summary>
-/// Reads player input and forwards movement, interaction and item-use requests.
+/// Reads player input and forwards movement, aiming, interaction and item-use requests.
 /// </summary>
 public partial class PlayerController : Node
 {
+    /// <summary>
+    /// Gets or sets how many degrees the player turns per horizontal mouse pixel.
+    /// </summary>
+    [ExportGroup("Mouse Sensitivity")]
+    [Export(PropertyHint.Range, "0.001, 1.0, 0.001")]
+    public float RotationSpeedDegreesPerPixel { get; set; } = 0.05f;
+
+    /// <summary>
+    /// Gets or sets how many aim-screen pixels are applied per vertical mouse pixel.
+    /// </summary>
+    [Export(PropertyHint.Range, "0.1, 3, 0.1")]
+    public float AimSensitivity { get; set; } = 1.0f;
+
     private PlayerMovement? _movement;
     private PlayerEquipment? _equipment;
     private Area2D? _interactionDetector;
+    private PlayerAim? _aimPivot;
+    private Camera2D? _camera;
     private Node2D? _actor;
 
     /// <summary>
@@ -20,16 +35,58 @@ public partial class PlayerController : Node
     /// <param name="movement">The player's movement component.</param>
     /// <param name="equipment">The player's equipment component.</param>
     /// <param name="interactionDetector">The area used to find nearby interactables.</param>
+    /// <param name="aimPivot">The component that owns the shared aim state.</param>
+    /// <param name="camera">The camera whose orientation defines movement-relative axes.</param>
     public void Initialize(
         Node2D actor,
         PlayerMovement movement,
         PlayerEquipment equipment,
-        Area2D interactionDetector)
+        Area2D interactionDetector,
+        PlayerAim aimPivot,
+        Camera2D camera)
     {
         _actor = actor;
         _movement = movement;
         _equipment = equipment;
         _interactionDetector = interactionDetector;
+        _aimPivot = aimPivot;
+        _camera = camera;
+        Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    /// <inheritdoc/>
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is InputEventKey keyEvent
+            && keyEvent.Pressed
+            && !keyEvent.Echo
+            && keyEvent.Keycode == Key.Escape)
+        {
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (@event is InputEventMouseButton mouseButton
+            && mouseButton.Pressed
+            && mouseButton.ButtonIndex == MouseButton.Right
+            && Input.MouseMode != Input.MouseModeEnum.Captured)
+        {
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (Input.MouseMode != Input.MouseModeEnum.Captured
+            || @event is not InputEventMouseMotion mouseMotion
+            || _actor is null
+            || _aimPivot is null)
+        {
+            return;
+        }
+
+        _actor.Rotation += Mathf.DegToRad(mouseMotion.Relative.X * RotationSpeedDegreesPerPixel);
+        _aimPivot.ApplyVerticalMouseMotion(mouseMotion.Relative.Y * AimSensitivity);
     }
 
     /// <inheritdoc/>
@@ -38,18 +95,20 @@ public partial class PlayerController : Node
         if (_movement is null
             || _equipment is null
             || _interactionDetector is null
-            || _actor is null)
+            || _actor is null
+            || _camera is null)
         {
             return;
         }
 
-        Vector2 direction = Input.GetVector(
+        Vector2 inputDirection = Input.GetVector(
             "move_left",
             "move_right",
             "move_up",
             "move_down");
 
-        _movement.SetDirection(direction);
+        Vector2 movementDirection = inputDirection.Rotated(_camera.GlobalRotation);
+        _movement.SetDirection(movementDirection);
 
         if (Input.IsActionJustPressed("interact"))
         {
@@ -60,6 +119,12 @@ public partial class PlayerController : Node
         {
             _equipment.Use();
         }
+    }
+
+    /// <inheritdoc/>
+    public override void _ExitTree()
+    {
+        Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
     private void TryInteract()

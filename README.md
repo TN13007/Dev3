@@ -9,14 +9,16 @@ The repository currently contains a small mechanics-first combat prototype. The 
 The current playable slice includes:
 
 - A circular placeholder player and one red enemy that chases the player.
-- WASD and arrow-key movement, including diagonal movement at the same maximum speed.
+- WASD and arrow-key movement relative to the camera orientation, including diagonal movement at the same maximum speed.
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
-- A camera that follows the player without positional lag and smoothly offsets toward the mouse.
+- A vertical screen-center guide that remains fixed to the viewport.
+- Captured, hidden mouse input with no cursor warping: horizontal relative movement rotates the player, while vertical relative movement moves a virtual crosshair along the screen-center guide.
+- A camera that follows the player, keeps the player at the lower-center of the viewport and inherits its rotation.
 - One pistol pickup collected with E.
-- A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
+- A held pistol and two overlapping hand placeholders that aim toward the virtual crosshair after collection.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
-- One enemy with 3 HP, chasing the player and taking 1 damage per hit.
+- One enemy with 3 HP, chasing the player and taking 1 damage per shot.
 - Interaction requests are checked again by the interactable before they are accepted.
 
 There is no ammo, reload, enemy attack, player health, wave spawning or pathfinding in the current prototype.
@@ -38,13 +40,16 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 
 | Input | Action |
 |---|---|
-| W / Up | Move up |
-| A / Left | Move left |
-| S / Down | Move down |
-| D / Right | Move right |
-| Mouse | Aim the held pistol and shift the camera view toward the cursor |
+| W / Up | Move forward relative to the camera |
+| A / Left | Move left relative to the camera |
+| S / Down | Move backward relative to the camera |
+| D / Right | Move right relative to the camera |
+| Mouse horizontal movement | Rotate the player and camera (adjust `PlayerController > Mouse Sensitivity > RotationSpeedDegreesPerPixel` in the Inspector) |
+| Mouse vertical movement | Move the virtual crosshair along the vertical screen-center line and adjust pistol aim |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
+| Escape | Release mouse capture and show the cursor |
+| Right mouse button | Recapture and hide the cursor |
 
 ## Project structure
 
@@ -52,12 +57,14 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/Arena.tscn — editor-authored floor, grid, border and collision walls.
 - Scenes/InteractableObject.tscn — reusable proximity area that validates interaction range at acceptance.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
-- Scenes/Player.tscn — player body, controller, movement, equipment, aim, pistol, visuals and camera.
+- Scenes/Player.tscn — player body, controller, movement, equipment, aim, crosshair, pistol, visuals and camera.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Camera/MouseOffsetCamera.cs — follows the player and offsets the camera toward the mouse.
+- Scripts/Camera/PlayerCamera.cs — follows the player with a configurable lower-center screen composition and inherits its rotation.
 - Scripts/Composition/MainComposition.cs — connects top-level actors.
-- Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
+- Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies, including the camera used as the movement reference frame.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
+- Scripts/Visuals/Crosshair.cs — draws the virtual crosshair from the shared PlayerAim state.
+- Scripts/Visuals/ScreenCenterGuide.cs — draws a viewport-fixed vertical line through the screen center.
 - Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
 - Scripts/Validation/GameplayValueValidator.cs — shared finite/non-negative speed and finite/positive radius rules.
 - Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
@@ -81,6 +88,10 @@ Select the Grid node inside Scenes/Arena.tscn. Its exported properties are edita
 - Minor / Major Line Width — line thickness.
 
 The grid is visual guidance only. It does not snap or constrain player movement.
+
+## Configure player screen position
+
+Select the PlayerCamera node inside Scenes/Player.tscn. Under **Screen Composition**, adjust **PlayerScreenVerticalOffset** to control how far below the viewport center the player appears. The default is 180 px. The camera's local position rotates with the player, so the player stays at the lower-center of the screen as the camera turns.
 
 ## Checks
 

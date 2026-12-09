@@ -4,7 +4,7 @@ using Godot;
 namespace Dev3.Player;
 
 /// <summary>
-/// Applies normalized movement to an explicitly supplied CharacterBody2D.
+/// Applies normalized world-space movement to an explicitly supplied CharacterBody2D.
 /// </summary>
 public partial class PlayerMovement : Node
 {
@@ -36,9 +36,9 @@ public partial class PlayerMovement : Node
     }
 
     /// <summary>
-    /// Sets the desired movement direction. Values longer than one are normalized.
+    /// Sets the desired world-space movement direction. Values longer than one are normalized.
     /// </summary>
-    /// <param name="direction">The input direction in world-relative axes.</param>
+    /// <param name="direction">The desired movement direction in world space.</param>
     public void SetDirection(Vector2 direction)
     {
         _direction = direction.LimitLength(1.0f);
