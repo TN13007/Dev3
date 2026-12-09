@@ -40,7 +40,7 @@ public partial class ScreenMouseCapture : CanvasLayer
         if (Input.MouseMode == Input.MouseModeEnum.ConfinedHidden
             && @event is InputEventMouseMotion mouseMotion)
         {
-            CenterMouseHorizontally(mouseMotion.Position.Y);
+            CenterMouseHorizontally(mouseMotion.Position);
         }
     }
 
@@ -56,16 +56,23 @@ public partial class ScreenMouseCapture : CanvasLayer
     private void ConstrainMouseHorizontally()
     {
         Input.MouseMode = Input.MouseModeEnum.ConfinedHidden;
-        CenterMouseHorizontally(GetViewport().GetMousePosition().Y);
+        CenterMouseHorizontally(GetViewport().GetMousePosition());
     }
 
     /// <summary>
-    /// Warps the cursor to the viewport's horizontal center without changing its vertical position.
+    /// Warps the cursor to the viewport's horizontal center only when its X position changes.
+    /// Its vertical position is left untouched.
     /// </summary>
-    /// <param name="verticalPosition">The current viewport-local vertical mouse position.</param>
-    private void CenterMouseHorizontally(float verticalPosition)
+    /// <param name="mousePosition">The current viewport-local mouse position.</param>
+    private void CenterMouseHorizontally(Vector2 mousePosition)
     {
         float centerX = GetViewport().GetVisibleRect().Size.X * 0.5f;
-        Input.WarpMouse(new Vector2(centerX, verticalPosition));
+
+        if (Mathf.IsEqualApprox(mousePosition.X, centerX))
+        {
+            return;
+        }
+
+        Input.WarpMouse(new Vector2(centerX, mousePosition.Y));
     }
 }
