@@ -44,7 +44,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | A / Left | Move left relative to the camera |
 | S / Down | Move backward relative to the camera |
 | D / Right | Move right relative to the camera |
-| Mouse horizontal movement | Rotate the player and camera |
+| Mouse horizontal movement | Rotate the player and camera (adjust `PlayerController > Mouse Sensitivity > RotationSensitivity` in the Inspector) |
 | Mouse vertical movement | Move the virtual crosshair along the vertical screen-center line and adjust pistol aim |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
