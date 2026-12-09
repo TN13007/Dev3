@@ -1,4 +1,4 @@
-# ADR 0003: Captured relative mouse input and shared aim state
+# ADR 0003: Captured relative mouse input, shared aim state and camera-relative movement
 
 - Status: Accepted
 - Date: 2026-12-09
@@ -7,7 +7,7 @@
 
 The prototype needs horizontal mouse movement to rotate the player while vertical mouse movement controls a virtual cursor constrained to the screen-center line. The previous implementation attempted to constrain one physical cursor axis with repeated mouse warping while the camera and weapon aim independently polled absolute cursor positions. Those mechanisms produced conflicting coordinate updates and visible jitter.
 
-Godot does not provide a one-axis mouse-capture mode.
+Godot does not provide a one-axis mouse-capture mode. Since the camera inherits the player's rotation, movement input must also use the camera's orientation so that forward, backward and strafing remain consistent with the current view.
 
 ## Decision
 
@@ -16,7 +16,9 @@ Godot does not provide a one-axis mouse-capture mode.
 - Route relative X to player rotation and relative Y to the vertical virtual cursor coordinate (AimDistance).
 - PlayerAim owns AimDistance and its derived world-space AimPoint.
 - The crosshair and weapon aim consume the same AimPoint; they do not poll absolute mouse coordinates or maintain separate cursor state.
-- PlayerCamera follows the player with a fixed zero offset and ignores player rotation. It does not read mouse input.
+- PlayerCamera follows the player with a fixed zero offset and inherits player rotation. It does not read mouse input.
+- PlayerController receives the camera through PlayerComposition and rotates the WASD/arrow-key input vector by Camera2D.GlobalRotation before passing the resulting world-space direction to PlayerMovement.
+- PlayerMovement remains responsible only for applying the supplied world-space direction to the CharacterBody2D.
 - Escape releases capture; right-click recaptures it.
 - Smooth presentation may be added later without changing the authoritative aim state.
 
@@ -25,4 +27,6 @@ Godot does not provide a one-axis mouse-capture mode.
 - Mouse input does not depend on the physical cursor's absolute position and does not require cursor warping.
 - Camera, crosshair and weapon aiming cannot drift apart by reading different mouse coordinate sources.
 - The virtual cursor is constrained to one screen-space vertical line while player rotation remains independently controlled by horizontal mouse movement.
-- Headless CI can validate compilation and scene startup, but manual gameplay is still required to judge input sensitivity and perceived smoothness.
+- WASD and arrow keys rotate with the camera: when the camera turns 90 degrees clockwise, forward moves right, left moves up, backward moves left and right moves down in world space.
+- Movement speed remains normalized, including diagonal input.
+- Headless CI can validate compilation and scene startup, but manual gameplay is still required to judge input feel and verify movement behavior.
