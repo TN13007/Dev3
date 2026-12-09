@@ -36,7 +36,7 @@ The current goal is a tiny playable combat loop that can be evaluated through ac
 
 - MainComposition connects the top-level Player and Enemy; Enemy receives its target instead of searching the Scene Tree.
 - PlayerComposition connects the player's controller, movement, equipment, interaction detector, aim component and camera through direct-child dependencies.
-- PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths. Captured mouse relative X rotates the player; relative Y updates the aim component's virtual vertical cursor. Movement input is rotated by the injected camera's global rotation before being sent to PlayerMovement.
+- PlayerController receives its collaborators and actor reference; it reads input and forwards requests without resolving sibling paths. Captured mouse relative X rotates the player using the exported RotationSensitivity setting (default 0.005 radians per mouse pixel); relative Y updates the aim component's virtual vertical cursor. Movement input is rotated by the injected camera's global rotation before being sent to PlayerMovement.
 - PlayerAim owns its direct equipment children and the authoritative AimDistance/AimPoint state. The pistol and crosshair consume this same aim point; neither reads absolute mouse position.
 - PlayerCamera follows the player and inherits its rotation. It does not read mouse input or alter its offset.
 - PlayerMovement receives the body it controls; it does not assume its parent is the player body. It applies the world-space direction supplied by PlayerController.
