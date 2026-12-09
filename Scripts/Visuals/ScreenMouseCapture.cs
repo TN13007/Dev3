@@ -3,15 +3,15 @@ using Godot;
 namespace Dev3.Visuals;
 
 /// <summary>
-/// Captures the mouse at the viewport center while the game is active.
-/// Press Escape to release it and right-click to capture it again.
+/// Keeps the hidden mouse cursor centered horizontally while allowing vertical movement.
+/// Press Escape to release it and right-click to constrain it again.
 /// </summary>
 public partial class ScreenMouseCapture : CanvasLayer
 {
     /// <inheritdoc/>
     public override void _Ready()
     {
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        ConstrainMouseHorizontally();
     }
 
     /// <inheritdoc/>
@@ -30,10 +30,17 @@ public partial class ScreenMouseCapture : CanvasLayer
         if (@event is InputEventMouseButton mouseButton
             && mouseButton.Pressed
             && mouseButton.ButtonIndex == MouseButton.Right
-            && Input.MouseMode != Input.MouseModeEnum.Captured)
+            && Input.MouseMode != Input.MouseModeEnum.ConfinedHidden)
         {
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+            ConstrainMouseHorizontally();
             GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (Input.MouseMode == Input.MouseModeEnum.ConfinedHidden
+            && @event is InputEventMouseMotion mouseMotion)
+        {
+            CenterMouseHorizontally(mouseMotion.Position.Y);
         }
     }
 
@@ -41,5 +48,24 @@ public partial class ScreenMouseCapture : CanvasLayer
     public override void _ExitTree()
     {
         Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    /// <summary>
+    /// Hides the cursor, confines it to the game window and centers it horizontally.
+    /// </summary>
+    private void ConstrainMouseHorizontally()
+    {
+        Input.MouseMode = Input.MouseModeEnum.ConfinedHidden;
+        CenterMouseHorizontally(GetViewport().GetMousePosition().Y);
+    }
+
+    /// <summary>
+    /// Warps the cursor to the viewport's horizontal center without changing its vertical position.
+    /// </summary>
+    /// <param name="verticalPosition">The current viewport-local vertical mouse position.</param>
+    private void CenterMouseHorizontally(float verticalPosition)
+    {
+        float centerX = GetViewport().GetVisibleRect().Size.X * 0.5f;
+        Input.WarpMouse(new Vector2(centerX, verticalPosition));
     }
 }
