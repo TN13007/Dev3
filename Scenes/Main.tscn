@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Composition/MainComposition.cs" id="0_composition"]
 [ext_resource type="PackedScene" path="res://Scenes/Arena.tscn" id="1_arena"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Enemy.tscn" id="3_enemy"]
 [ext_resource type="PackedScene" path="res://Scenes/PistolPickup.tscn" id="4_pistol_pickup"]
 [ext_resource type="Script" path="res://Scripts/Visuals/ScreenCenterGuide.cs" id="5_center_guide"]
+[ext_resource type="Script" path="res://Scripts/Visuals/ScreenMouseCapture.cs" id="6_mouse_capture"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("0_composition")
@@ -22,6 +23,7 @@ position = Vector2(240, 0)
 position = Vector2(160, 120)
 
 [node name="ScreenGuides" type="CanvasLayer" parent="."]
+script = ExtResource("6_mouse_capture")
 
 [node name="CenterVerticalLine" type="Node2D" parent="ScreenGuides"]
 script = ExtResource("5_center_guide")
