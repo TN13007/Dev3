@@ -9,11 +9,11 @@ namespace Dev3.Player;
 public partial class PlayerController : Node
 {
     /// <summary>
-    /// Gets or sets how many radians the player turns per horizontal mouse pixel.
+    /// Gets or sets how many degrees the player turns per horizontal mouse pixel.
     /// </summary>
     [ExportGroup("Mouse Sensitivity")]
-    [Export(PropertyHint.Range, "0.000001, 0.02, 0.000001")]
-    public float RotationSensitivity { get; set; } = 0.001f;
+    [Export(PropertyHint.Range, "0.001, 1.0, 0.001")]
+    public float RotationSpeedDegreesPerPixel { get; set; } = 0.05f;
 
     /// <summary>
     /// Gets or sets how many aim-screen pixels are applied per vertical mouse pixel.
@@ -85,7 +85,7 @@ public partial class PlayerController : Node
             return;
         }
 
-        _actor.Rotation += mouseMotion.Relative.X * RotationSensitivity;
+        _actor.Rotation += Mathf.DegToRad(mouseMotion.Relative.X * RotationSpeedDegreesPerPixel);
         _aimPivot.ApplyVerticalMouseMotion(mouseMotion.Relative.Y * AimSensitivity);
     }
 
