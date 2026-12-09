@@ -126,26 +126,30 @@ Do not treat relationship-based stat bonuses as a locked requirement.
 
 ### 6.1 Perspective and Control
 
-The current prototype uses a 2D top-down perspective. The player controls movement and aims independently with the mouse.
+The current prototype uses a 2D top-down perspective. The player rotates the mech and camera horizontally with mouse movement, moves relative to the camera, and adjusts the weapon's vertical aim independently.
 
 Current prototype controls:
 
 | Input | Current action |
 |---|---|
-| WASD / Arrow keys | Move |
-| Mouse | Aim |
+| WASD / Arrow keys | Move relative to the camera |
+| Space (press) | Commit one dash in the current movement direction, or camera-forward if there is no movement input |
+| Space (hold) | After the dash, accelerate into sustained boost along current movement input or camera-forward |
+| Release Space | End boost; an active dash still completes |
+| Mouse horizontal movement | Rotate the player and camera |
+| Mouse vertical movement | Adjust the virtual crosshair and weapon aim vertically |
 | E | Interact with a nearby object |
 | Left mouse button | Use the equipped item |
 
-These are current prototype controls, not a final input specification. Mech-specific controls and additional actions will be defined as combat design develops.
+These are prototype controls, not a final input specification. Mech-specific tuning and additional actions will be defined as combat design develops.
 
 ### 6.2 Movement
 
 Movement is a foundational part of the combat experience. It should be responsive, readable and consistent with the mech's weight class.
 
-The design may distinguish mech classes through movement characteristics such as acceleration, deceleration, turning response or mobility options. The exact model is not yet decided.
+The current prototype uses camera-relative directional movement and a two-stage Space action: pressing Space commits to one short dash in the current movement direction, or camera-forward when there is no movement input. The dash direction is captured at activation and the dash completes even if Space is released early. If Space remains held after the dash, the mech accelerates from normal movement speed into sustained boost; releasing Space ends that boost. A single hold never starts repeated dashes.
 
-Movement should be validated through actual gameplay before adding complexity.
+The design may distinguish mech classes through movement characteristics such as acceleration, deceleration, turning response or mobility options. The exact model is not yet decided. Movement should be validated through actual gameplay before adding complexity.
 
 ### 6.3 Aiming and Attacks
 
