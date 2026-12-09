@@ -14,7 +14,7 @@ The current playable slice includes:
 - A subtle reference grid with stronger major lines every four cells.
 - A vertical screen-center guide that remains fixed to the viewport.
 - Captured, hidden mouse input with no cursor warping: horizontal relative movement rotates the player, while vertical relative movement moves a virtual crosshair along the screen-center guide.
-- A camera that follows the player and inherits its rotation.
+- A camera that follows the player, keeps the player at the lower-center of the viewport and inherits its rotation.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that aim toward the virtual crosshair after collection.
 - Left-click hitscan firing after pickup, with a short muzzle flash.
@@ -59,7 +59,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scenes/PistolPickup.tscn — pistol-specific scene composed from the reusable interaction area and pistol visual.
 - Scenes/Player.tscn — player body, controller, movement, equipment, aim, crosshair, pistol, visuals and camera.
 - Scripts/Arena/ArenaGrid.cs — draws the editor-visible configurable reference grid.
-- Scripts/Camera/PlayerCamera.cs — follows the player and inherits its rotation.
+- Scripts/Camera/PlayerCamera.cs — follows the player with a configurable lower-center screen composition and inherits its rotation.
 - Scripts/Composition/MainComposition.cs — connects top-level actors.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies, including the camera used as the movement reference frame.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
@@ -88,6 +88,10 @@ Select the Grid node inside Scenes/Arena.tscn. Its exported properties are edita
 - Minor / Major Line Width — line thickness.
 
 The grid is visual guidance only. It does not snap or constrain player movement.
+
+## Configure player screen position
+
+Select the PlayerCamera node inside Scenes/Player.tscn. Under **Screen Composition**, adjust **PlayerScreenVerticalOffset** to control how far below the viewport center the player appears. The default is 180 px. The camera's local position rotates with the player, so the player stays at the lower-center of the screen as the camera turns.
 
 ## Checks
 
