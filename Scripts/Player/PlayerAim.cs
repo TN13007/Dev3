@@ -3,15 +3,26 @@ using Godot;
 namespace Dev3.Player;
 
 /// <summary>
-/// Owns the aim pivot's direct equipment children and rotates toward the mouse cursor.
+/// Owns the aim pivot's equipment children and the single source of truth for vertical aim.
 /// </summary>
 public partial class PlayerAim : Node2D, IEquipmentMount
 {
     private const float MinimumAimDistanceSquared = 4.0f;
+    private const float InitialAimDistance = 300.0f;
 
     private Pistol? _pistol;
     private Node2D? _leftHand;
     private Node2D? _rightHand;
+
+    /// <summary>
+    /// Gets the virtual cursor's vertical coordinate in viewport pixels.
+    /// </summary>
+    public float AimDistance { get; private set; } = InitialAimDistance;
+
+    /// <summary>
+    /// Gets the world-space point represented by the virtual cursor.
+    /// </summary>
+    public Vector2 AimPoint { get; private set; }
 
     /// <inheritdoc/>
     public IUsable? UsableItem => _pistol;
@@ -22,12 +33,14 @@ public partial class PlayerAim : Node2D, IEquipmentMount
         _pistol = GetRequiredChild<Pistol>("Pistol");
         _leftHand = GetRequiredChild<Node2D>("LeftHand");
         _rightHand = GetRequiredChild<Node2D>("RightHand");
+        ClampAimDistance();
+        UpdateAimPoint();
     }
 
     /// <summary>
-    /// Connects the mounted pistol to the actor that owns this pivot.
+    /// Connects the mounted pistol and aim state to the actor that owns this pivot.
     /// </summary>
-    /// <param name="shooter">The collision object that must be excluded from pistol hits.</param>
+    /// <param name="shooter">The actor that owns this aim pivot.</param>
     public void Initialize(CollisionObject2D shooter)
     {
         if (_pistol is null)
@@ -38,6 +51,25 @@ public partial class PlayerAim : Node2D, IEquipmentMount
         }
 
         _pistol.Initialize(shooter);
+        UpdateAimPoint();
+    }
+
+    /// <summary>
+    /// Applies vertical relative mouse movement to the virtual cursor.
+    /// </summary>
+    /// <param name="relativeY">Vertical mouse movement in viewport pixels.</param>
+    public void ApplyVerticalMouseMotion(float relativeY)
+    {
+        if (!float.IsFinite(relativeY))
+        {
+            return;
+        }
+
+        AimDistance = Mathf.Clamp(
+            AimDistance + relativeY,
+            0.0f,
+            GetViewportRect().Size.Y);
+        UpdateAimPoint();
     }
 
     /// <inheritdoc/>
@@ -58,7 +90,9 @@ public partial class PlayerAim : Node2D, IEquipmentMount
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
-        Vector2 aimDirection = GetGlobalMousePosition() - GlobalPosition;
+        UpdateAimPoint();
+
+        Vector2 aimDirection = AimPoint - GlobalPosition;
 
         if (aimDirection.LengthSquared() <= MinimumAimDistanceSquared)
         {
@@ -66,6 +100,21 @@ public partial class PlayerAim : Node2D, IEquipmentMount
         }
 
         GlobalRotation = aimDirection.Angle();
+    }
+
+    private void ClampAimDistance()
+    {
+        AimDistance = Mathf.Clamp(
+            AimDistance,
+            0.0f,
+            GetViewportRect().Size.Y);
+    }
+
+    private void UpdateAimPoint()
+    {
+        Vector2 viewportSize = GetViewportRect().Size;
+        Vector2 screenPoint = new(viewportSize.X * 0.5f, AimDistance);
+        AimPoint = GetViewport().GetCanvasTransform().AffineInverse() * screenPoint;
     }
 
     private T? GetRequiredChild<T>(string childName) where T : Node
