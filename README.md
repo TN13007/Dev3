@@ -13,7 +13,7 @@ The current playable slice includes:
 - Collision against the arena boundaries.
 - A subtle reference grid with stronger major lines every four cells.
 - A vertical screen-center guide that remains fixed to the viewport.
-- Mouse capture at the viewport center, with Escape to release and right-click to recapture.
+- Hidden mouse cursor constrained to the viewport's vertical center line: horizontal movement is corrected back to screen center while vertical movement remains free; Escape releases the constraint and right-click reapplies it.
 - A camera that follows the player without positional lag and smoothly offsets toward the mouse.
 - One pistol pickup collected with E.
 - A held pistol and two overlapping hand placeholders that appear after collection and aim toward the mouse.
@@ -44,11 +44,11 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 | A / Left | Move left |
 | S / Down | Move down |
 | D / Right | Move right |
-| Mouse | Aim the held pistol and shift the camera view toward the cursor |
+| Mouse | Move vertically to aim the held pistol and shift the camera view; horizontal cursor movement is constrained to the screen center |
 | E | Interact with a nearby object |
 | Left mouse button | Use the currently equipped item |
-| Escape | Release the captured mouse |
-| Right mouse button | Capture the mouse at the viewport center |
+| Escape | Release the mouse constraint and show the cursor |
+| Right mouse button | Hide the cursor and constrain it to the screen's vertical center line |
 
 ## Project structure
 
@@ -63,7 +63,7 @@ The project targets .NET 8.0 through Godot.NET.Sdk/4.7.2.
 - Scripts/Composition/PlayerComposition.cs — injects player-owned component dependencies.
 - Scripts/Player/ — player input, movement, equipment, aiming, usable items and muzzle flash.
 - Scripts/Visuals/ScreenCenterGuide.cs — draws a viewport-fixed vertical line through the screen center.
-- Scripts/Visuals/ScreenMouseCapture.cs — captures the mouse at the viewport center and supports releasing/recapturing it.
+- Scripts/Visuals/ScreenMouseCapture.cs — hides the cursor, constrains horizontal movement to the viewport center and supports releasing/reapplying the constraint.
 - Scripts/World/HealthState.cs — deterministic health and damage boundaries independent of scene lifecycle.
 - Scripts/Validation/GameplayValueValidator.cs — shared finite/non-negative speed and finite/positive radius rules.
 - Scripts/World/IDamageReceiver.cs — narrow target-side damage contract.
